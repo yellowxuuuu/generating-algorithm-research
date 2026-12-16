@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>生成算法实验室</title>
+  <link rel="icon" href="lab/mark.svg">
+  <link rel="stylesheet" href="lab/style.css">
+  <link rel="stylesheet" href="lab/reader.css">
+  <link rel="stylesheet" href="lab/essay.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-only hamburger" aria-label="打开目录" data-action="menu" data-icon="menu"></button>
+    <a class="brand" href="#essay/1"><img src="lab/mark.svg" width="36" height="36" alt="">生成算法实验室</a>
+    <nav aria-label="学习工具">
+      <a data-route="essay" href="#essay/1">研究综述</a>
+      <a data-route="notes" href="#notes/1">专题笔记</a>
+      <a data-route="lab" href="#lab/noise">互动实验</a>
+      <a data-route="terms" href="#terms">术语图卡</a>
+    </nav>
+    <div class="actions">
+      <button id="progress" data-action="progress"></button>
+      <span class="sep"></span>
+      <button class="icon-only" data-action="help" data-icon="help" aria-label="使用指南" title="使用指南"></button>
+    </div>
+  </header>
+  <div class="workspace">
+    <button class="scrim" data-action="menu" aria-label="关闭目录"></button>
+    <aside>
+      <div class="search"><i data-icon="search"></i><input type="search" id="search" aria-label="搜索实验" placeholder="搜索实验" autocomplete="off"><kbd>/</kbd></div>
+      <div class="side-heading"><span id="directory">实验目录</span><button data-action="expand" class="icon-only" aria-label="展开全部章节"></button></div>
+      <div id="chapters"></div>
+    </aside>
+    <main id="main"></main>
+  </div>
+  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+  <noscript>请在浏览器中启用 JavaScript，查看交互实验和笔记。</noscript>
+  <script src="lab/notes.js"></script>
+  <script src="lab/core.js"></script>
+  <script src="lab/terrain.js"></script>
+  <script src="lab/maps.js"></script>
+  <script src="lab/scenes.js"></script>
+  <script src="lab/time.js"></script>
+  <script src="lab/models.js"></script>
+  <script src="lab/random.js"></script>
+  <script src="lab/terms.js"></script>
+  <script src="lab/atlas.js"></script>
+  <script src="lab/illustrations.js"></script>
+  <script src="lab/boards.js"></script>
+  <script src="lab/guide.js"></script>
+  <script src="lab/cards.js"></script>
+  <script src="lab/catalog.js"></script>
+  <script src="lab/methods.js"></script>
+  <script src="lab/reader.js"></script>
+  <script src="lab/essay.js"></script>
+  <script src="lab/essay-figures.js"></script>
+  <script src="lab/essay-reader.js"></script>
+  <script src="lab/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+/* Long-form reading uses the same navigation as the experiments. */
+.essay-mode aside{background:#fafbfc}
+.essay-mode main{padding-top:clamp(30px,3.2vw,63px)}
+.essay-links a{display:flex;gap:11px;padding:10px 8px 10px 11px;border-left:2px solid transparent;line-height:1.65;color:#495a70;font-size:.92rem}
+.essay-links a>span:first-child{font-size:.79rem;color:#8896a9;font-variant-numeric:tabular-nums;margin-top:2px}
+.essay-links a small{display:block;font-weight:400;font-size:.81rem;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.essay-links a:hover,.essay-links a[aria-current],.essay-links a[aria-current]>span:first-child{color:#214fb9;text-decoration:none}
+.essay-links a[aria-current]{border-left-color:var(--blue);font-weight:600}
+.essay{max-width:43em;margin:0 auto;color:#26384b;font-size:clamp(1.04rem,1.23vw,1.13rem);line-height:1.98;overflow-wrap:anywhere;line-break:strict}
+.essay-section>*{scroll-margin-top:calc(var(--bar) + 24px)}
+.essay h1,.essay h2,.essay h3{line-height:1.5;color:#18283c;letter-spacing:0;font-weight:670;text-wrap:pretty}
+.essay h1{font-size:1.95em;margin-bottom:.78em}
+.essay h2{font-size:1.52em;margin-bottom:.75em}
+.essay h3{font-size:1.17em;margin:1.6em 0 .52em}
+.essay p{margin:.8em 0}
+.essay strong{color:#152e49;font-weight:650}
+.essay a{color:#23579a;text-decoration:underline;text-decoration-color:#b0c7df;text-underline-offset:.22em;text-decoration-thickness:1px}
+.essay a:hover{color:var(--blue);text-decoration-color:currentColor}
+.essay a[href^="https:"]::after{content:"↗";font-size:.75em;padding-left:2px}
+.essay-section+.essay-section{margin-top:2.5em;border-top:1px solid var(--line);padding-top:2.1em}
+.essay footer{font-size:.88em;color:var(--muted);margin-top:2.5em;border-top:1px solid var(--line);padding-top:1.3em}
+.essay footer a{white-space:nowrap}
+.reading-position{animation:find-passage 2.2s ease-out}
+@keyframes find-passage{from{background-color:#fff0bf}to{background-color:transparent}}
+.essay-figure{margin:1.5em 0 1.65em;font-size:.92em;line-height:1.72;break-inside:avoid}
+.essay-figure figcaption{font-weight:560;margin:0 0 .68em;color:#485d75;font-size:.94em}
+.essay-figure svg{width:100%;height:auto;display:block}
+.diagram{background:#fafbfd;padding:15px 18px 13px;border-block:1px solid #e2e8ed}
+.essay-figure .fig-readout{text-align:center;font-size:.94em;color:#324c63;margin:.72em 0 0;line-height:1.7}
+.figure-inputs,.figure-inputs label{display:flex;align-items:center;gap:8px}
+.figure-inputs{justify-content:center;flex-wrap:wrap;gap:10px 22px;margin-top:.65em;font-size:.9em;color:#415675}
+.figure-inputs input[type=checkbox]{accent-color:#265fa8;width:16px;height:16px;margin:0;cursor:pointer}
+.figure-inputs label{white-space:nowrap;max-width:100%}
+.figure-inputs select{width:auto;appearance:auto;border:1px solid #cbd7e3;border-radius:4px;background:white;padding:5px 9px;font-size:1em;max-width:100%}
+.figure-inputs .gap-control{width:min(100%,345px);white-space:nowrap;gap:16px}
+.figure-inputs .gap-control input[type=range]{width:0;flex:1;margin:8px 0}
+.plan-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.plan-pair>div{min-width:0;text-align:center}
+.plan-label{font-size:.91em;color:#435970;display:block}
+.fig-route svg{max-width:535px;margin:auto}
+.tile-demo{max-width:565px;margin:auto;text-align:center;font-size:.94em}
+.tile-row,.tile-labels{display:grid;grid-template-columns:1fr 1.45fr 1.45fr 1fr;gap:4px}
+.tile-labels{font-size:.91em;color:var(--muted);padding-bottom:5px}
+.tile-row span{padding:8px 2px;display:grid;align-items:center}
+.tile-0{background:#f3e6cd;color:#754b26}
+.tile-1{background:#eec0a6;color:#703414}
+.tile-2{background:#dfe7ed;color:#3a4a60}
+.tile-any{background:white;box-shadow:inset 0 0 0 1px #d2dce7;color:#3e566e}
+.tile-arrow{color:#597088}
+.essay-table{min-width:0;width:100%;font-size:.95em;background:transparent}
+.essay-table th,.essay-table td{min-width:0;white-space:normal;font-weight:400;font-size:1em;padding:9px;line-height:1.65;background:transparent}
+.essay-table thead th,.essay-table .picked>*{font-weight:620}
+.essay-table .picked>*{color:#196054}
+.essay-table tr:last-child>th,.essay-table tr:last-child>td{border-bottom:0}
+.essay-table thead tr:last-child>th{border-bottom:1px solid #bccbd7}
+.essay-table tr>th:first-child{white-space:nowrap}
+.fig-belief .diagram,.fig-selection .diagram{background:transparent;padding:0}
+.fig-selection .fig-readout{margin:.9em 0}
+.fig-selection .figure-inputs{justify-content:flex-start}
+.essay-figure button,.essay-figure input,.essay-figure select{touch-action:manipulation}
+@media(max-width:1040px) and (min-width:941px){.essay-links a{font-size:.87rem;gap:8px;padding-left:6px}}
+@media(max-width:810px) and (min-width:721px){.topbar nav{gap:14px;margin-left:8px}.topbar nav a{font-size:.875rem}}
+@media(max-width:720px){
+  .topbar nav a{font-size:.88rem;padding-inline:4px}
+  .essay-mode main{padding-top:24px}
+  .essay{font-size:1.02rem;line-height:1.9}
+  .essay h1{font-size:1.52em;line-height:1.45}
+  .essay h2{font-size:1.32em}
+  .essay h3{font-size:1.1em}
+  .essay-section+.essay-section{margin-top:2em;padding-top:1.6em}
+  .essay-figure{margin:1.2em 0 1.5em;font-size:.92em}
+  .diagram{padding:11px 6px}
+  .plan-pair{gap:4px}
+  .figure-inputs{gap:10px 16px}
+  .essay-table{font-size:.94em}
+  .essay-table th,.essay-table td{padding:8px 5px}
+  .fig-selection td:nth-child(2){white-space:nowrap}
+  .fig-selection .figure-inputs{gap:9px 15px}.fig-selection .figure-inputs label{min-height:34px}
+}
+@media(max-width:520px){
+  .plan-pair{max-width:350px;margin:auto;grid-template-columns:1fr;gap:15px}
+  .plan-pair>div{display:flex;flex-direction:column-reverse}
+  .tile-row,.tile-labels{font-size:.93em}
+  .fig-selection .essay-table{font-size:.85em}
+  .fig-selection td,.fig-selection th{padding:8px 3px}
+  .fig-selection td:last-child{width:26%}
+}
+@media(max-width:365px){.topbar nav a{font-size:.81rem}.essay h1{font-size:1.38em}.tile-demo{font-size:.88em}}
+@media(prefers-reduced-motion:reduce){.reading-position{animation:none}}
+@media print{
+  .essay-mode .topbar,.essay-mode aside,.figure-inputs{display:none}
+  .essay-mode main{width:100%;padding:0}
+  .essay{max-width:none;font-size:11pt}
+  .essay h2,.essay h3{break-after:avoid}
+  .essay a{color:inherit}
+}
