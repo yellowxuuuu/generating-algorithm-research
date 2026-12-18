@@ -1,6 +1,6 @@
 # 游戏程序化生成研究笔记
 
-**[在线打开生成算法实验室](https://pcg-reading-lab.hummingpapaya17.chatgpt.site/)** · [阅读《错页馆》](https://pcg-reading-lab.hummingpapaya17.chatgpt.site/#report/library) · [阅读《折界》](https://pcg-reading-lab.hummingpapaya17.chatgpt.site/#report) · [试玩图书馆](https://pcg-reading-lab.hummingpapaya17.chatgpt.site/afterglance/bindery/index.html?seed=57024)
+**[在线打开生成算法实验室](https://yellowxuuuu.github.io/generating-algorithm-research/)** · [阅读《错页馆》](https://yellowxuuuu.github.io/generating-algorithm-research/#report/library) · [阅读《折界》](https://yellowxuuuu.github.io/generating-algorithm-research/#report) · [试玩图书馆](https://yellowxuuuu.github.io/generating-algorithm-research/afterglance/bindery/index.html?seed=57024)
 
 公开网页无需登录。双击项目根目录的 `index.html`，可离线通读研究综述，查看 9 章专题笔记、19 个互动实验和 28 张术语图卡。图形由浏览器实时计算，论文、视频和源代码的外部链接需要联网。学习进度保存在当前浏览器中，按网址分别记录。
 
@@ -36,7 +36,7 @@
 2. 记录想验证的问题、设计取舍、实际试玩评价和局限。用同一种子、同一机位的实景对照展示变化，配图拆解关键计算。保留失败案例，标明复现步骤，把待验证的猜想单独列出。
 3. 运行下方的网页检查与本次实验的专项测试。核对报告中的图、数据和原型链接，再同步到 GitHub。发布后打开在线报告和原型，确认读者能从网页复现这次观察。
 
-GitHub 私有仓库保留开发历史。线上版本由 ChatGPT Sites 托管，更新已有项目 `appgprj_6b2495e7747c8191b2cb5fa618a7fc2f`，沿用上方公开地址和访问权限。站点的 `dist/` 收录 `index.html`、`lab/`、`research/` 以及报告关联的原型、依赖、许可和复现脚本。每次发布后用匿名请求检查最新报告、图片和原型链接。
+GitHub Pages 从公开仓库的 `main` 分支根目录自动发布。保留根目录的 `.nojekyll`，使用相对路径引用资源。每次推送后，在 Actions 中确认 Pages 部署成功，再用匿名请求检查最新报告、图片和原型。原 [ChatGPT Sites 版本](https://pcg-reading-lab.hummingpapaya17.chatgpt.site/) 作为迁移时的备份保留。
 
 <details>
 <summary>操作和维护方法</summary>
