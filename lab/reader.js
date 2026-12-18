@@ -50,7 +50,7 @@ function readGuide(n,openPart,query){
       <div class="answers">${answers.map((a,i)=>`<button data-choice="${i}"><b>${i?"B":"A"}</b>${a}</button>`).join("")}</div>
       <p id="reason" role="status"></p>
     </section>
-    <div class="guide-nav"><div class="note-links">${labs.map(e=>`<a href="#lab/${e.id}">${icon("flask",16)}${e.name}</a>`).join("")}</div>${next}</div>
+    <div class="guide-nav"><div class="note-links">${labs.map(e=>`<a href="#lab/${e.id}">${icon("flask",16)}${e.name}</a>`).join("")}${n===4?'<a href="#report">《折界》实验报告</a><a href="#report/library">《错页馆》室内实验</a>':""}</div>${next}</div>
     ${reading(n)}`;
   function answer(){
     main.querySelectorAll("[data-choice]").forEach(b=>{

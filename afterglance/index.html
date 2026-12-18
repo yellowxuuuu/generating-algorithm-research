@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>折界</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { margin:0; touch-action:none; user-select:none; }
+    html,body,canvas { display:block; width:100%; height:100%; overflow:hidden; background:#14232c; }
+    canvas { cursor:grab; }
+    canvas:active { cursor:grabbing; }
+    body::after { content:""; position:fixed; pointer-events:none; inset:0;
+      background:radial-gradient(ellipse at center,transparent 40%,rgba(4,7,16,.09) 72%,rgba(0,3,12,.48) 115%); }
+    #stick { position:fixed; pointer-events:none; width:92px; height:92px; border:1px solid #ffe2a761;
+      border-radius:50%; margin:-47px; background:#14202d40; }
+    #stick i { display:block; margin:30px; width:32px; height:32px; border-radius:50%; background:#ffe7bb73; }
+  </style>
+</head>
+<body>
+  <canvas tabindex="0" style="outline:none"></canvas><div id="stick" hidden><i></i></div>
+  <script src="vendor/three.r170.min.js"></script>
+  <script src="field.js"></script>
+  <script src="surface.js"></script>
+  <script src="stone.js"></script>
+  <script src="walk.js"></script>
+</body>
+</html>

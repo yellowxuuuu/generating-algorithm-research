@@ -28,12 +28,13 @@ function link(s) {
 }
 function sidebar() {
   const query=search.value.trim().toLowerCase(),notesMode=page==="notes";
-  if(page==="essay"){
-    $("directory").textContent="综述目录";
-    search.placeholder="搜索综述正文";
+  if(page==="essay"||page==="report"){
+    const report=page==="report";
+    $("directory").textContent=report?"报告目录":"综述目录";
+    search.placeholder=report?"搜索实验报告":"搜索综述正文";
     search.setAttribute("aria-label",search.placeholder);
     document.querySelector('[data-action="expand"]').hidden=true;
-    $("chapters").innerHTML=essayDirectory(query);
+    $("chapters").innerHTML=report?foldReport.directory(query):essayDirectory(query);
     return;
   }
   $("directory").textContent=notesMode?"专题目录":page==="terms"?"按主题浏览":"实验目录";
@@ -111,6 +112,7 @@ function experiment(s) {
     '<section class="learn"><div class="tabs">'+[["book","原理讲解"],["code","伪代码"],["quiz","随堂小测"]].map(([img,title],i)=>'<button data-tab="'+i+'" aria-pressed="'+(i===0)+'">'+icon(img,18)+title+'</button>').join("")+
     '<a href="#notes/'+s.chapter+'">'+icon("notebook",17)+'本章图解</a></div><div id="detail"></div></section>';
   const next=experiments[experiments.indexOf(s)+1];
+  if(s.id==="turn")main.insertAdjacentHTML("beforeend",'<div class="continue"><a href="#report">'+icon("book",17)+'《折界》实验报告</a><span>墙角还在画面里，墙的另一半怎样长出一条路？拖动实景对照图，跟着一个采样点读到三角面。</span></div>');
   if(next)main.insertAdjacentHTML("beforeend",'<div class="continue"><a href="#lab/'+next.id+'">'+icon("flask",17)+'下一个实验　'+next.name+'</a><span>'+next.question+'</span></div>');
   const canvas=$("display"), c=canvas.getContext("2d"),stage=$("stage"),timeline=$("timeline"),viewer=$("viewer");
   const $action=a=>viewer.querySelector('[data-action="'+a+'"]');
@@ -356,7 +358,7 @@ function experiment(s) {
 }
 function inline(text) {
   return html(text).replace(/\[([^\]]+)\]\(([^)]+)\)/g,(m,label,url)=>{
-    if(/^#(?:lab|notes|terms|essay)(?:\/[\w-]+)*$/.test(url))return '<a href="'+url+'">'+label+'</a>';
+    if(/^#(?:lab|notes|terms|essay|report)(?:\/[\w-]+)*$/.test(url))return '<a href="'+url+'">'+label+'</a>';
     const n=parseInt(url,10);
     if(n>=1&&n<=9&&url.endsWith(".md"))return '<a href="#notes/'+n+'">'+label+'</a>';
     return /^https:\/\//.test(url)?'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+'</a>':label;
@@ -382,18 +384,23 @@ function markdown(lines) {
   return out;
 }
 function render() {
-  release();release=()=>{};modal.close();document.body.classList.remove("menu-open");
+  modal.close();document.body.classList.remove("menu-open");
   const [target,id,sub,part]=location.hash.slice(1).split("/");
-  page=["lab","terms","notes"].includes(target)?target:"essay";
-  document.body.classList.toggle("essay-mode",page==="essay");
+  if(page==="report"&&target==="report"&&foldReport.same(id)){
+    search.value="";foldReport.jump(id);sidebar();return;
+  }
+  release();release=()=>{};
+  page=["lab","terms","notes","report"].includes(target)?target:"essay";
+  document.body.classList.toggle("essay-mode",page==="essay"||page==="report");
   if(page==="essay")release=readEssay(+id||1,+sub||0);
+  else if(page==="report")release=foldReport.read(id);
   else if(page==="lab"){
     active=experiments.find(s=>s.id===id)||experiments[0];chapter=active.chapter;
     if(!expanded.has(chapter))expanded=new Set([chapter]);
     release=experiment(active);
   } else if(page==="notes") {chapter=notes[+id-1]?+id:1;release=readGuide(chapter,sub==="read"?+part:undefined,search.value.trim().toLowerCase());}
   else release=glossary(id);
-  document.title=(page==="essay"?"程序化生成技术综述":page==="lab"?active.name:page==="terms"?"术语图卡":chapters[chapter-1][0])+" · 生成算法实验室";
+  document.title=(page==="essay"?"程序化生成技术综述":page==="report"?foldReport.title():page==="lab"?active.name:page==="terms"?"术语图卡":chapters[chapter-1][0])+" · 生成算法实验室";
   document.querySelectorAll("[data-route]").forEach(a=>{
     if(a.dataset.route===page)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
     if(a.dataset.route==="essay"){
@@ -404,7 +411,7 @@ function render() {
     if(a.dataset.route==="notes")a.href="#notes/"+chapter;
   });
   search.value="";sidebar();progress();
-  if(page!=="essay"&&sub!=="read")window.scrollTo(0,0);
+  if(page!=="essay"&&page!=="report"&&sub!=="read")window.scrollTo(0,0);
   $("chapters").querySelector('[aria-current="page"], a.selected')?.scrollIntoView({block:"nearest"});
 }
 document.addEventListener("click",e=>{
@@ -413,7 +420,7 @@ document.addEventListener("click",e=>{
   if(!el)return;
   if(el.tagName==="A"){
     document.body.classList.remove("menu-open");modal.close();
-    if(el.hash&&el.hash===location.hash&&el.closest("aside,header,.essay footer")){e.preventDefault();render();}
+    if(el.hash&&el.hash===location.hash&&el.closest("aside,header,.essay footer,.fold-report")){e.preventDefault();render();}
     return;
   }
   const id=Number(el.dataset.chapter);
@@ -429,7 +436,7 @@ document.addEventListener("click",e=>{
       showDialog("实验进度",'<p>已学会 '+visited.size+' / '+experiments.length+' 个实验。'+(storage?"进度保存在当前浏览器。":"当前浏览器仅在本次打开时保留进度。")+'</p><div class="progress-list">'+experiments.map(link).join("")+'</div>');break;
     case "help":
       showDialog("使用指南",'<p>程序化内容生成（PCG）用一组规则或样本生成地图、人物和事件。这里的实验都用简化的小例子展示其中一个决定。</p>'+
-        [["book","研究综述","跟着一把钥匙读完九节。点文中的链接进入实验，点顶部的返回综述能回到刚读的段落。"],["notebook","专题笔记","图解下方接着调研原文。可以直接对照整张表，也可以逐条看。"],["play","互动实验","初始画面先展示效果。点击播放，拖动进度条或用左右方向键拆开每一步。空格可以暂停和继续。"],["sliders","每次只改一个条件","拖滑杆或切换选项。点参数旁的问号了解含义，用重置恢复初始示例。"],["book","术语图卡","切换图卡的前后画面，下方附有释义和对应实验。看图猜词可以练习区分相近概念。"]].map(([img,t,p])=>'<div class="how">'+icon(img,21)+'<div><h3>'+t+'</h3><p>'+p+'</p></div></div>').join(""));break;
+        [["book","研究综述","跟着一把钥匙读完九节。点文中的链接进入实验，点顶部的返回综述能回到刚读的段落。"],["notebook","专题笔记","图解下方接着调研原文。可以直接对照整张表，也可以逐条看。"],["play","互动实验","初始画面先展示效果。点击播放，拖动进度条或用左右方向键拆开每一步。空格可以暂停和继续。"],["sliders","每次只改一个条件","拖滑杆或切换选项。点参数旁的问号了解含义，用重置恢复初始示例。"],["layers","实验报告","在《折界》和《错页馆》之间切换，拖动白线对比实景，用剖面查看视锥、门洞与楼梯。报告末尾有复现实验的步骤。"],["book","术语图卡","切换图卡的前后画面，下方附有释义和对应实验。看图猜词可以练习区分相近概念。"]].map(([img,t,p])=>'<div class="how">'+icon(img,21)+'<div><h3>'+t+'</h3><p>'+p+'</p></div></div>').join(""));break;
     case "close":modal.close();break;
   }
 });

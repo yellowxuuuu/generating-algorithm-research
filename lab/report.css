@@ -1,0 +1,110 @@
+/* The report and essay share the reading column and directory. */
+.report-series{max-width:46em;margin:-12px auto 1.1em;display:flex;gap:26px;border-bottom:1px solid var(--line);font-size:clamp(1.04rem,1.23vw,1.13rem)}
+.report-series a{display:block;color:#556a80;padding:.38em 0 .78em;font-size:.86em;letter-spacing:.015em}
+.report-series a[aria-current]{color:#204ebc;border-bottom:2px solid #2e5de2;font-weight:650}
+.report-series a:hover{text-decoration:none;color:var(--blue)}
+#fold-join .fold-toolbar,#fold-stair .fold-toolbar{justify-content:center}
+#fold-join .fold-toolbar button,#fold-stair .fold-toolbar button{padding-inline:clamp(8px,2vw,23px)}
+@media(max-width:520px){
+  .report-series{gap:17px;margin-top:0;font-size:.96rem}
+  #fold-join .fold-toolbar button{font-size:.9em;padding-inline:8px}
+}
+.fold-report{max-width:46em;line-height:1.9}
+.fold-report section{scroll-margin-top:calc(var(--bar) + 22px)}
+.fold-report section+section{margin-top:2.8em;border-top:1px solid var(--line);padding-top:1.95em}
+.fold-report :is(h1,h2)[tabindex]:focus{outline:0}
+.fold-report h1{margin:.4em 0 .32em;font-size:clamp(1.84rem,3vw,2.55rem);line-height:1.35;letter-spacing:-.025em}
+.fold-report h2{display:flex;align-items:baseline;gap:.64em;line-height:1.4}
+.fold-report h2 span,.fold-kicker{font-size:.83rem;letter-spacing:.04em;color:#3060ba;font-weight:650}
+.fold-kicker,.fold-report footer,.fold-toolbar,.fold-toolbar>div,.fold-report label,.fold-key,.fold-key span{display:flex;align-items:center}
+.fold-kicker,.fold-report footer,.fold-toolbar{justify-content:space-between}
+.fold-kicker{margin-left:-.48em;gap:8px;flex-wrap:wrap}
+.fold-kicker a,.fold-kicker a:hover{display:inline-flex;align-items:center;min-height:36px;padding:3px 14px;letter-spacing:0;color:white;text-decoration:none;background:#2454d4;border-radius:6px;font-size:.875rem;font-weight:550}
+.fold-kicker a:hover{background:#183fa9}
+.fold-report .fold-lead{color:#42576e;margin:.57em 0 1.18em}
+.fold-report .fold-method{color:#556a80;border-left:2px solid #b8cce0;padding-left:1em;font-size:.88em}
+.fold-report :is(p,li) code,.fold-flow code{font-family:Consolas,"Courier New",monospace;color:#193f69;font-size:.95em}
+.fold-report pre{color:#d9eff3;background:#173147;line-height:1.7;overflow-wrap:anywhere;border-radius:7px;font-size:.88em;margin:1.15em 0;font-variant-ligatures:none}
+.fold-report details{font-size:.93em;padding:12px 16px;background:#f4f7fb;border-radius:6px;margin-top:1.2em}
+.fold-report summary{cursor:pointer;font-weight:600;color:#205095}
+.fold-report details[open] summary{margin-bottom:.8em}
+.fold-report figure{margin:1.4em 0 1.7em;font-size:.9em;line-height:1.7;break-inside:avoid}
+.fold-report figcaption{color:#415571;font-size:.97em}
+.fold-report figcaption b{color:#1a529d;font-variant-numeric:tabular-nums}
+.fold-report .fold-plate{margin-top:0}
+.fold-wipe{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#163047;--split:49%;isolation:isolate}
+.fold-wipe img,.fold-wipe input[type=range]{display:block;position:absolute;inset:0;width:100%;height:100%}
+#fold-before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.fold-wipe input[type=range]{opacity:0;cursor:ew-resize;touch-action:pan-y}
+.fold-wipe:focus-within{outline:3px solid #6e9aff;outline-offset:4px}
+.fold-tag{position:absolute;top:13px;background:#0a2039c9;padding:3px 12px;color:white;border-radius:4px;font-weight:550;font-size:.87em;letter-spacing:.04em;pointer-events:none}
+.fold-tag:first-of-type{left:13px}
+.fold-tag:last-of-type{right:13px}
+.fold-wipe i{position:absolute;left:var(--split);top:0;bottom:0;transform:translateX(-50%);align-items:center;justify-content:center;background:#fff;width:2px;box-shadow:0 0 5px #15263780}
+.fold-wipe b{border-radius:50%;background:white;box-shadow:0 2px 9px #0a244388;padding:0 7px 3px;display:grid;place-items:center;width:40px;height:40px;font:600 23px/1 Arial;color:#132947;white-space:nowrap;letter-spacing:-.2em;text-indent:-.2em}
+.fold-toolbar{margin:13px 0 10px}
+.fold-toolbar>div{padding:3px;background:#eff3f8;border-radius:7px;gap:2px}
+.fold-toolbar button{padding:4px 17px;min-height:32px;border-radius:5px;color:#4a5c73;font-size:.94em}
+.fold-toolbar [aria-pressed=true]{font-weight:630;background:white;color:#224fc0;box-shadow:0 1px 4px #0e315324}
+.fold-report label{gap:9px;font-size:.94em;color:#304865;cursor:pointer;min-height:34px}
+.fold-report input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:#2558df;cursor:pointer}
+.fold-diagram,.fold-flow{border-block:1px solid #dce5ed;background:#f7f9fb;padding:16px 20px}
+.fold-diagram figcaption,.fold-flow figcaption{margin-bottom:14px}
+.fold-diagram svg{width:100%;height:auto;border-radius:5px}
+.fold-key{gap:6px 20px;justify-content:center;flex-wrap:wrap;color:#455d73;font-size:.88em;margin:12px 0 15px}
+.fold-key span{gap:6px}
+.fold-key span[style]:before{content:"";width:11px;height:11px;border-radius:50%;background:var(--key);box-shadow:inset 0 0 0 1px #16304718}
+.fold-key .fold-dash:before{content:"";width:17px;border-top:2px dashed #db893c}
+.fold-range{padding-block:3px}
+.fold-range input[type=range]{width:0;margin-inline:8px;min-height:28px}
+.fold-range output{color:#174ba8;font-variant-numeric:tabular-nums;font-size:1em;text-align:right;min-width:3.5em}
+.fold-result{font-size:.97em;line-height:1.7;color:#274863;font-variant-numeric:tabular-nums;border-top:1px solid #dfe7ee;margin-top:11px;padding-top:11px}
+.fold-cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:white;border-radius:6px;padding:10px 7px}
+.fold-cells svg+svg{border-left:1px solid var(--line);border-radius:0}
+.fold-flow ol,.fold-numbers{margin:0;padding:0}
+.fold-flow li{display:grid;grid-template-columns:4.1em 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #e0e6ec}
+.fold-flow li:last-child{padding-bottom:0}
+.fold-flow b{color:#234fa3;text-align:center;position:relative}
+.fold-flow li+li b:before{content:"↓";position:absolute;bottom:100%;left:0;right:0;color:#7a91b5;line-height:25px;font-weight:400}
+.fold-numbers{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;border-block:1px solid #dce4ef;padding:22px 0;margin:1.3em 0;text-align:center}
+.fold-numbers div+div{border-left:1px solid #dce4ef}
+.fold-numbers dt{font-size:1.9em;line-height:1.3;font-weight:680;color:#124ea8;font-variant-numeric:tabular-nums}
+.fold-numbers dd{font-size:.84em;margin:.4em 0 0;color:#435e77}
+.fold-steps{padding-left:1.4em}
+.fold-steps li{margin-bottom:.78em;padding-left:.28em}
+.fold-steps li::marker{color:#225abb;font-weight:650}
+.fold-report footer{gap:12px;flex-wrap:wrap}
+@media(min-width:941px) and (max-width:1100px){.topbar nav{gap:16px}.topbar nav a{font-size:.88rem}.actions{gap:12px}}
+@media(min-width:721px) and (max-width:840px){.topbar nav{margin-left:2px;gap:12px}.topbar nav a{font-size:.83rem}.brand{font-size:1rem}}
+@media(max-width:720px){
+  .fold-report h1{font-size:clamp(1.42rem,6.2vw,1.84rem)}
+  .fold-report h2{font-size:1.21em;gap:10px}
+  .fold-report section+section{margin-top:2em;padding-top:1.6em}
+  .fold-report pre{padding:14px;font-size:.82em}
+  .fold-kicker{font-size:.76rem;letter-spacing:0}
+  .fold-kicker a{padding:3px 10px;font-size:.78rem}
+  .fold-diagram,.fold-flow{padding:12px 10px;margin-inline:-6px}
+  .fold-key{gap:5px 12px}
+  .fold-tag{font-size:.8em;top:7px;padding:2px 7px}
+  .fold-tag:first-of-type{left:7px}.fold-tag:last-of-type{right:7px}
+  .fold-wipe b{width:34px;height:34px;font-size:20px}
+  .fold-toolbar button{padding-inline:13px}
+  .fold-flow li{grid-template-columns:3.7em 1fr;gap:3px 12px}
+  .fold-flow b{grid-row:span 2}
+  .fold-flow code{font-size:.9em}
+  .fold-flow li+li b:before{line-height:49px}
+  .fold-numbers{gap:5px}.fold-numbers dt{font-size:1.56em}.fold-numbers dd{padding-inline:8px}
+}
+@media(max-width:520px){
+  .fold-cells{grid-template-columns:1fr;justify-items:center}
+  .fold-cells svg{max-width:275px}
+  .fold-cells svg+svg{border:0;border-top:1px solid var(--line)}
+  .fold-range input[type=range]{margin-inline:0}
+  .fold-report .fold-range{gap:7px}
+}
+@media(max-width:370px){.topbar nav a{padding-inline:2px;font-size:.77rem}}
+@media print{
+  .fold-report section{break-before:auto}
+  .fold-report pre{background:transparent;color:#173147;border:1px solid #ccc}
+  .fold-report figure{font-size:10pt;print-color-adjust:exact}
+}
