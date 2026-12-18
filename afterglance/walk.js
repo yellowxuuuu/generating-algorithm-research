@@ -16,6 +16,11 @@
   resize();
   addEventListener('resize',resize);
   const world=new Manifold(scene);
+  if(world.start){
+    camera.position.set(world.start.x,world.ground+1.62,world.start.z);
+    camera.far=48;
+    camera.updateProjectionMatrix();
+  }
   const keys=new Set(),moveStick=new T.Vector2();
   let walking=null,looking=null,fromX,fromY,lastX,lastY,freeLook=false,edgeTurn=0;
   function activateMouse(){

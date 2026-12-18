@@ -10,7 +10,7 @@ const scripts=Array.from(read("index.html").matchAll(/<script src="([^"]+)"/g),m
   .filter(f=>f!=="lab/app.js").map(read);
 const api=runInNewContext(scripts.join("\n")+`
   ;({experiments,chapters,notes,terms,neighbors:gridNeighbors,atlas,boards,guide,
-     initialGuide,guideStep,guideAction,guideControls,noteGroups,cardPicture,captions,theoryCards,comparisonQuestions,essay,essayBlocks,essayFigures,foldReport,foldFigures,Strata,binderyReport})`);
+     initialGuide,guideStep,guideAction,guideControls,noteGroups,cardPicture,captions,theoryCards,comparisonQuestions,essay,essayBlocks,essayFigures,foldReport,foldFigures,Strata,binderyReport,roomsReport,RoomMap})`);
 const {experiments,chapters,notes,terms,neighbors}=api;
 const byId=new Map(experiments.map(e=>[e.id,e]));
 assert.equal(byId.size,experiments.length);
@@ -197,7 +197,7 @@ const article=essay.map(s=>s.body).join("\n"),routes=[...article.matchAll(/\]\((
 for(const dest of routes){
   const [type,name,sub,part]=dest.slice(1).split("/");
   if(type==="lab")assert.ok(byId.has(name),dest);
-  else if(type==="report")assert.ok(!name||api.foldReport.items.some(([id])=>id===name),dest);
+  else if(type==="report")assert.ok(!name||api.foldReport.series.some(s=>s.items.some(([id])=>id===name)),dest);
   else {
     assert.equal(type,"notes");
     assert.ok(notes[+name-1],dest);
@@ -239,7 +239,7 @@ const body=report.markup();
 for(const [id] of report.items)assert.ok(body.includes('id="fold-'+id+'"'));
 for(const [,file] of body.matchAll(/href="(afterglance\/[^"]+)"/g))assert.ok(existsSync(path(file)),file);
 assert.doesNotMatch(body,/undefined|NaN|Infinity/);
-for(const folder of ["fold","bindery"])for(const view of ["front","back"])for(const style of ["","-wire"]){
+for(const {folder} of report.series)for(const view of ["front","back"])for(const style of ["","-wire"]){
   const [a,b]=[0,44].map(t=>readFileSync(path("lab/"+folder+"/"+view+"-"+t+style+".webp")));
   assert.equal(a.equals(b),view==="front");
   for(const data of [a,b])assert.equal(data.toString("ascii",8,12),"WEBP");
@@ -280,7 +280,7 @@ for(const [angle,prior,strength] of [[-20,false,.95],[-20,true,.95],[75,true,.5]
   });
   assert.equal(drawing.writes,writes);
 }
-console.log("Passed: 16 comparison plates, 97 vertical profiles, 33 cell settings and "+checked+" field samples checked against the game.");
+console.log("Passed: 24 comparison plates, 97 vertical profiles, 33 cell settings and "+checked+" field samples checked against the game.");
 const library=api.binderyReport,reading=library.markup(report.comparison("bindery"));
 for(const [id] of library.items)assert.ok(reading.includes('id="fold-'+id+'"'));
 for(const [,link] of reading.matchAll(/href="(afterglance\/[^"]+)"/g))assert.ok(existsSync(path(link.split("?")[0])),link);
@@ -296,3 +296,33 @@ for(const fixed of [false,true]){
   }
 }
 console.log("Passed: 3 library plan states and 36 stair sections.");
+const rooms=api.roomsReport,roomArticle=rooms.markup(report.comparison("rooms"));
+assert(read("index.html").includes('data-route="report" href="#report/rooms"'));
+assert.equal(report.series.length,3);
+const unique=new Set();
+for(const entry of report.series)for(const [id] of entry.items){
+  assert(!unique.has(id));unique.add(id);
+}
+for(const [id] of rooms.items)assert.ok(roomArticle.includes('id="fold-'+id+'"'));
+for(const [,link] of roomArticle.matchAll(/href="(afterglance\/[^"]+)"/g))assert.ok(existsSync(path(link.split("?")[0])),link);
+const replay=rooms.replay();
+assert.equal(replay.frames.length,9);
+assert.equal(replay.frames[4].attempt,13);
+assert.equal(replay.frames[6].s.rs.length,22);
+for(let i=0;i<=8;i++)for(let deg=0;deg<=360;deg+=5){
+  const frame=rooms.review(replay,i,deg);
+  assert.doesNotMatch(frame.note,/undefined|NaN/);
+  if(!deg)assert(!frame.blocked);
+  if(i===4&&deg===180)assert(frame.blocked);
+  assert(api.RoomMap.wedge(frame.s.outer,frame.g).length>=3);
+}
+for(const idx of [7,10,13]){
+  const move=replay.offers[idx].move;
+  for(let t=0;t<=200;t++){
+    const {svg,note,p}=rooms.chart(move,t/100);
+    assert.doesNotMatch(svg+note,/undefined|NaN|Infinity/);
+    if(t===66)assert.equal(p,move.prob);
+    if(idx===7&&t===60)assert(p<move.u);
+  }
+}
+console.log("Passed: 657 view decisions and 603 temperature settings on recorded proposals.");

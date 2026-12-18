@@ -5,15 +5,17 @@ import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 
 const library = process.argv[2]==="bindery";
-const assets = new URL(library?"../lab/bindery/":"../lab/fold/", import.meta.url);
-const sources = ["vendor/three.r170.min.js", "field.js", ...(library?
+const rooms = process.argv[2]==="rooms";
+const assets = new URL(rooms?"../lab/rooms/":library?"../lab/bindery/":"../lab/fold/", import.meta.url);
+const sources = ["vendor/three.r170.min.js", "field.js", ...(rooms?
+  ["stone.js","rooms/plan.js","rooms/light.js","rooms/build.js","rooms/map.js","rooms/game.js"]:library?
   ["bindery/plan.js","stone.js","bindery/paper.js","bindery/cut.js"]:["surface.js", "stone.js"])];
 const token = randomUUID();
-const seed = library ? 0xdec0 : 0x2dc5af;
+const seed = rooms ? 389 : library ? 0xdec0 : 0x2dc5af;
 const frames = new Set(["back", "front"].flatMap(view =>
   [0,44].flatMap(step => ["","-wire"].map(wire => view+"-"+step+wire+".webp"))));
 
-const page = `<!DOCTYPE html><meta charset="utf-8"><title>折界 · 实验图版</title>
+const page = `<!DOCTYPE html><meta charset="utf-8"><title>实验图版</title>
 <style>body{background:#14232c;color:white;font:16px system-ui}img{width:100%}figure{margin:10px;max-width:46%;display:inline-block}</style>
 <p>正在渲染实验图版…</p>
 ${sources.map(s=>'<script src="/'+s+'"></script>').join("")}
@@ -22,14 +24,16 @@ async function capture() {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(1440,810);
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(66,16/9,.04,26);
+  const camera = new THREE.PerspectiveCamera(66,16/9,.04,${rooms?48:26});
   camera.rotation.order = "YXZ";
   const world = new Manifold(scene,${seed});
-  camera.position.set(0,world.ground+1.62,0);
+  camera.position.set(world.start?.x??0,world.ground+1.62,world.start?.z??0);
   const show = Stone.display(renderer,scene,camera);
   for (const step of [0,44]) {
     camera.rotation.set(.064,0,0);
-    for(let i=0;i<step;i++) world.update(camera,.051,Infinity);
+    if (world.start) {
+      for(let i=0;i<step*2;i++) world.update(camera,.0435);
+    } else for(let i=0;i<step;i++) world.update(camera,.051,Infinity);
     for(const view of ["back","front"]){
       camera.rotation.y = view==="back"?Math.PI:0;
       camera.updateMatrixWorld();

@@ -171,9 +171,14 @@ matter[p] += w × (paint[p] − matter[p])</code></pre>
     </section>
   </article>`;
 
-  let active=0,indoor=false,items=foldItems;
-  const inLibrary=id=>binderyReport.items.some(([key])=>key===id);
-  const url=i=>i||indoor?"#report/"+items[i][0]:"#report";
+  const series=[
+    {folder:"fold",name:"折界",topic:"曲面",items:foldItems,markup,draw:figures},
+    {folder:"bindery",name:"错页馆",topic:"室内",...binderyReport},
+    {folder:"rooms",name:"移间",topic:"约束",...roomsReport}
+  ];
+  let active=0,current=series[0],items=foldItems;
+  const find=id=>series.find(s=>s.items.some(([key])=>key===id))||series[0];
+  const url=i=>i||current!==series[0]?"#report/"+items[i][0]:"#report";
   function directory(query){
     const results=[];
     items.forEach(([id,title],i)=>{
@@ -195,6 +200,7 @@ matter[p] += w × (paint[p] − matter[p])</code></pre>
   function plate(){
     const wipe=$("fold-split"),wire=$("fold-wire"),buttons=main.querySelectorAll("[data-plate]");
     const before=$("fold-before"),after=$("fold-after");
+    if(current.folder==="rooms")wipe.value=32;
     let view="back";
     function split(){
       wipe.parentElement.style.setProperty("--split",wipe.value+"%");
@@ -206,11 +212,17 @@ matter[p] += w × (paint[p] − matter[p])</code></pre>
     function update(){
       buttons.forEach(b=>b.setAttribute("aria-pressed",b.dataset.plate===view));
       const suffix=(wire.checked?"-wire":"")+".webp";
-      const folder=indoor?"lab/bindery/":"lab/fold/";
+      const folder="lab/"+current.folder+"/";
       before.src=folder+view+"-0"+suffix;
       after.src=folder+view+"-44"+suffix;
       const type=wire.checked?"线框":"实景",back=view==="back";
-      if(indoor){
+      if(current.folder==="rooms"){
+        before.alt=type+"，更新前，"+(back?"左侧是门洞，正对一面实墙。":"吊灯下的门框与窗边长椅。");
+        after.alt=type+"，更新后，"+(back?"左侧封上，正对远窗的新通道打开。":"吊灯、门框与长椅留在原位。");
+        $("fold-note").textContent=back?"左边的出口封上了。沿着吊灯往下看，新门的另一头能看到树。":"正前方的"+type+"文件前后逐字节相同。留意门楣的格栅和窗边的长椅。";
+        return;
+      }
+      if(current.folder==="bindery"){
         before.alt=type+"，更新前，"+(back?"门楣上有高窗，门外露出另一排书架。":"窗边的长桌和右侧楼梯。");
         after.alt=type+"，更新后，"+(back?"书架与跨廊改变了门口的形状。":"长桌和楼梯保持原样。");
         $("fold-note").textContent=back?"沿门楣往上看，比较窗格和栏杆的位置。切换到正前方，核对台阶。":"正前方的"+type+"文件前后逐字节一致。";
@@ -253,14 +265,13 @@ matter[p] += w × (paint[p] − matter[p])</code></pre>
     $("fold-previous").onchange=redraw;
   }
   function read(id){
-    indoor=inLibrary(id);
-    items=indoor?binderyReport.items:foldItems;
+    current=find(id);
+    items=current.items;
     main.innerHTML=`<nav class="report-series" aria-label="切换实验报告">
-      <a href="#report" ${indoor?"":'aria-current="page"'}>01　折界 · 曲面</a>
-      <a href="#report/library" ${indoor?'aria-current="page"':""}>02　错页馆 · 室内</a></nav>`+
-      (indoor?binderyReport.markup(comparison("bindery")):markup());
+      ${series.map((s,i)=>`<a href="#report${i?"/"+s.items[0][0]:""}" ${current===s?'aria-current="page"':""}>0${i+1}　${s.name}<span> · ${s.topic}</span></a>`).join("")}</nav>`+
+      current.markup(comparison(current.folder));
     plate();
-    if(indoor)binderyReport.draw();else figures();
+    current.draw();
     jump(id);
     const sections=items.map(([key])=>$("fold-"+key)),bar=document.querySelector(".topbar");
     function track(){
@@ -277,6 +288,6 @@ matter[p] += w × (paint[p] − matter[p])</code></pre>
     window.addEventListener("scroll",track,{passive:true});
     return ()=>window.removeEventListener("scroll",track);
   }
-  return {read,jump,directory,items:foldItems,markup,comparison,same:id=>indoor===inLibrary(id),
-    title:()=>indoor?"《错页馆》实验报告":"《折界》实验报告"};
+  return {read,jump,directory,items:foldItems,series,markup,comparison,same:id=>current===find(id),
+    title:()=>"《"+current.name+"》实验报告"};
 })();

@@ -3,10 +3,25 @@
 .report-series a{display:block;color:#556a80;padding:.38em 0 .78em;font-size:.86em;letter-spacing:.015em}
 .report-series a[aria-current]{color:#204ebc;border-bottom:2px solid #2e5de2;font-weight:650}
 .report-series a:hover{text-decoration:none;color:var(--blue)}
+.room-replay .fold-toolbar,.room-heat .fold-toolbar{justify-content:center}
+.room-replay canvas{position:static;display:block;width:min(100%,490px);height:auto;margin:auto;border-radius:6px}
+.room-heat svg{display:block;max-width:620px;margin:auto}
+.room-study table{width:100%;min-width:0;border-collapse:collapse;font-size:1em;line-height:1.5;font-variant-numeric:tabular-nums}
+.room-study :is(th,td){min-width:0;white-space:normal;vertical-align:middle;background:transparent;text-align:right;padding:12px 10px;border-bottom:1px solid #d7e1eb}
+.room-study th{font-weight:560}
+.room-study th:first-child{text-align:left}
+.room-study thead{color:#506782;background:#f5f8fc}
+.room-study tr:nth-child(2){background:#e9f1ff;color:#1e4dab;font-weight:650}
+.room-study figcaption{margin-top:10px}
 #fold-join .fold-toolbar,#fold-stair .fold-toolbar{justify-content:center}
 #fold-join .fold-toolbar button,#fold-stair .fold-toolbar button{padding-inline:clamp(8px,2vw,23px)}
 @media(max-width:520px){
   .report-series{gap:17px;margin-top:0;font-size:.96rem}
+  .report-series a span{display:none}
+  .room-study table{font-size:.89em}
+  .room-study :is(th,td){padding:9px 4px}
+  .room-study th:first-child{max-width:6em}
+  .room-replay .fold-toolbar button{padding-inline:9px}
   #fold-join .fold-toolbar button{font-size:.9em;padding-inline:8px}
 }
 .fold-report{max-width:46em;line-height:1.9}

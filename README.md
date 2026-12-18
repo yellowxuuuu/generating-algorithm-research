@@ -1,11 +1,12 @@
 # 游戏程序化生成研究笔记
 
-**[在线打开生成算法实验室](https://yellowxuuuu.github.io/generating-algorithm-research/)** · [阅读《错页馆》](https://yellowxuuuu.github.io/generating-algorithm-research/#report/library) · [阅读《折界》](https://yellowxuuuu.github.io/generating-algorithm-research/#report) · [试玩图书馆](https://yellowxuuuu.github.io/generating-algorithm-research/afterglance/bindery/index.html?seed=57024)
+**[在线打开生成算法实验室](https://yellowxuuuu.github.io/generating-algorithm-research/)** · [试玩《移间》](https://yellowxuuuu.github.io/generating-algorithm-research/afterglance/rooms/index.html) · [第三次实验报告](https://yellowxuuuu.github.io/generating-algorithm-research/#report/rooms) · [阅读《错页馆》](https://yellowxuuuu.github.io/generating-algorithm-research/#report/library) · [阅读《折界》](https://yellowxuuuu.github.io/generating-algorithm-research/#report)
 
 公开网页无需登录。双击项目根目录的 `index.html`，可离线通读研究综述，查看 9 章专题笔记、19 个互动实验和 28 张术语图卡。图形由浏览器实时计算，论文、视频和源代码的外部链接需要联网。学习进度保存在当前浏览器中，按网址分别记录。
 
 顶部的「实验报告」收录 Three.js 实验。报告可以离线阅读。原型需要 WebGL 2，单击画面控制视角，WASD 移动，V 切换线框，Esc 释放鼠标。
 
+- [《移间》约束生成](index.html#report/rooms)让视野外的隔墙、门和房间逐步变化。用 [M 键平面图](afterglance/rooms/index.html?seed=389&map)观察改建，按 P 暂停或恢复，N 单步尝试。也可以[转动视锥](index.html#report/moves)，给一次真实的开门提案[调节温度](index.html#report/heat)。
 - [《错页馆》室内实验](index.html#report/library)沿视锥外的平面切开双层图书馆。切换[通路平面图](index.html#report/join)，再看[楼梯碰头的剖面](index.html#report/stair)。[进入报告中的图书馆](afterglance/bindery/index.html?seed=57024)或[随机生成另一座](afterglance/bindery/index.html)。
 - [《折界》曲面实验](index.html#report)从实景与线框对照图开始。拖动白线比较更新前后，接着查看[空间剖面](index.html#report/field)、[三角面生成](index.html#report/mesh)和[视锥保护](index.html#report/guard)。[进入曲面原型](afterglance/index.html)。
 
@@ -16,6 +17,17 @@
 互动实验建议从[噪声地形生成](index.html#lab/noise)开始。点击播放，看一张网格长成岛屿。点选海滩上的一格，升高海平面，比较地面高度和水位。下方的剖面图会跟着选中的行变化。接着试[回头时的房间](index.html#lab/turn)和[钥匙、门与捷径](index.html#lab/lock)，看看“东西还在”和“玩家能拿到”分别怎样验证。
 
 实验采用自编的小规模教学模型。世界模型一课用水量推演演示回访检验，声音一课用合成波形演示衰减。具体论文的实验条件和证据范围见各章笔记。
+
+## 移间 · 试玩记录
+
+种子 389，16∶9 固定机位。程序在 26 次提案中采纳了 8 次，房间从 21 间变成 22 间。打开[暂停的调试画面](https://yellowxuuuu.github.io/generating-algorithm-research/afterglance/rooms/index.html?seed=389&map&pause)，保持朝向，按四次 N。橙色虚线标出拆去的墙段，绿色实线标出新墙，蓝色区域是视锥保护区。
+
+| 同一机位 | 改建前 | 八次改建后 |
+| --- | --- | --- |
+| 身后 | ![左侧门洞通向窗边](lab/rooms/back-0.webp) | ![侧门封上，尽头出现新门](lab/rooms/back-44.webp) |
+| 正前方 | ![格栅下的门通向长椅](lab/rooms/front-0.webp) | ![门框与远处长椅保持原样](lab/rooms/front-44.webp) |
+
+[平面生成器](afterglance/rooms/plan.js)在连续坐标上拆分、合并房间，平移或转向隔墙，调整门的位置和邻接关系。门洞净空、全楼连通性、两帧视锥与脚边保护是硬约束。房间比例、开门位置、通行和密度决定代价，按 Metropolis 接受规则决定是否改建。固定外框内只做单层直角房间。每一刻都能走通，原路仍可能消失。
 
 ## 错页馆 · 试玩记录
 
@@ -45,6 +57,7 @@ GitHub Pages 从公开仓库的 `main` 分支根目录自动发布。保留根�
 - 实验与笔记用网址中的 `#lab/noise`、`#notes/1` 等片段定位。复制网页时保留 `index.html`、`lab/`、`afterglance/` 和 `research/` 的相对位置。
 - 报告正文在 `lab/report.js`，交互图在 `lab/report-figures.js`，剖面复用 `afterglance/field.js`。运行 `node afterglance/check-surface.cjs` 复核报告中的几何测试。运行 `node tools/test-lab.mjs` 可核对图像和剖面数值。需要重拍实景时，运行 `node tools/capture-report.mjs`，用支持 WebGL 2 的浏览器打开终端打印的本机网址。脚本会覆盖 `lab/fold/` 里的八张 WebP 图，完成后自动停止服务。
 - 《错页馆》的报告和两幅图在 `lab/bindery.js`，直接读取原型的 `afterglance/bindery/plan.js`。用 `node afterglance/bindery/check.cjs` 检查可见三角面、改写期间转头、通路和楼梯。重拍室内图版使用 `node tools/capture-report.mjs bindery`，结果写到 `lab/bindery/`。
+- 《移间》的报告在 `lab/rooms.js`，与原型共用 `afterglance/rooms/plan.js` 和 `map.js`。运行 `node afterglance/rooms/check.cjs` 可复查几何、视野、逐门试走和 32 个种子的三组对照。重拍使用 `node tools/capture-report.mjs rooms`，打开终端里的本地链接，输出到 `lab/rooms/`。
 - 综述正文和目录标题在 `lab/essay.js` 中。段落之间空一行，三级标题用 `###`，以 `@` 起头的单独一段对应 `lab/essay-figures.js` 中的图名。排版、搜索和阅读定位由 `lab/essay.css`、`lab/essay-reader.js` 负责。
 - 专题笔记的图解、步骤和判断题在 `lab/guide.js`。场景由 `lab/atlas.js`、`lab/illustrations.js`、`lab/boards.js` 绘制，`lab/reader.js` 负责交互和原文。表格的导读问题在 `lab/methods.js` 中，按各章表格顺序排列。图卡的两幅示意图及图注在 `lab/cards.js` 中，顺序与 `lab/terms.js` 一致。
 - 各实验通过 `define` 注册。参考 `lab/maps.js` 中的数据结构填写问题、参数、提示、讲解、伪代码和测验，使用 `build` 生成可回看的帧。新增脚本时在 `index.html` 的 `lab/app.js` 之前引入。术语在 `lab/terms.js` 中维护。
