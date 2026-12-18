@@ -280,7 +280,7 @@ for(const [angle,prior,strength] of [[-20,false,.95],[-20,true,.95],[75,true,.5]
   });
   assert.equal(drawing.writes,writes);
 }
-console.log("Passed: 24 comparison plates, 97 vertical profiles, 33 cell settings and "+checked+" field samples checked against the game.");
+console.log("Passed: "+report.series.length*8+" comparison plates, 97 vertical profiles, 33 cell settings and "+checked+" field samples checked against the game.");
 const library=api.binderyReport,reading=library.markup(report.comparison("bindery"));
 for(const [id] of library.items)assert.ok(reading.includes('id="fold-'+id+'"'));
 for(const [,link] of reading.matchAll(/href="(afterglance\/[^"]+)"/g))assert.ok(existsSync(path(link.split("?")[0])),link);
@@ -297,8 +297,8 @@ for(const fixed of [false,true]){
 }
 console.log("Passed: 3 library plan states and 36 stair sections.");
 const rooms=api.roomsReport,roomArticle=rooms.markup(report.comparison("rooms"));
-assert(read("index.html").includes('data-route="report" href="#report/rooms"'));
-assert.equal(report.series.length,3);
+assert(read("index.html").includes('data-route="report" href="#report/home"'));
+assert.equal(report.series.length,4);
 const unique=new Set();
 for(const entry of report.series)for(const [id] of entry.items){
   assert(!unique.has(id));unique.add(id);
@@ -326,3 +326,28 @@ for(const idx of [7,10,13]){
   }
 }
 console.log("Passed: 657 view decisions and 603 temperature settings on recorded proposals.");
+const home=report.series.find(s=>s.folder==="home");
+const homeArticle=home.markup(report.comparison("home"));
+for(const [id] of home.items)assert(homeArticle.includes('id="fold-'+id+'"'));
+for(const [,link] of homeArticle.matchAll(/href="(afterglance\/[^"]+)"/g))assert(existsSync(path(link.split("?")[0])),link);
+assert.doesNotMatch(homeArticle,/undefined|NaN|Infinity/);
+const recorded=home.replay();
+assert.equal(recorded.count,9);
+assert.equal(recorded.move.verdict,"occluded");
+assert.equal(recorded.move.op,"inhabit");
+assert.equal(recorded.move.change.gone[0].kind,"sofa");
+assert.equal(recorded.move.change.born[0].kind,"sink");
+for(const k of [0,1,2,3])for(let cm=0;cm<=220;cm++){
+  const {svg,note,verdict}=home.silhouette(k,cm);
+  assert.doesNotMatch(svg+note,/NaN|undefined|Infinity/);
+  if(cm===0)assert.equal(verdict,k%2?"visible":"occluded");
+  if(cm===220)assert.equal(verdict,k<2?"occluded":"visible");
+}
+const drafts=home.layouts();
+for(const [i,d] of drafts.entries()){
+  const {svg,costs,note}=home.plan(drafts,i);
+  assert.doesNotMatch(svg+costs+note,/NaN|undefined|Infinity/);
+  assert.equal(note.includes("最低"),i===5);
+  assert(d.list.some(o=>o.kind==="sofa")&&d.list.some(o=>o.kind==="tea"));
+}
+console.log("Passed: fourth-round occlusion replay, 884 projection settings and six room layouts.");

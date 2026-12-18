@@ -210,5 +210,5 @@ const Joinery=(()=>{
     else wall(b,part.e,rng);
     return b.mesh(mat);
   }
-  return {build};
+  return {build,Batch,ball,drum,leaf};
 })();

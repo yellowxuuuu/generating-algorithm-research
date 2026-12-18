@@ -1,11 +1,12 @@
 # 游戏程序化生成研究笔记
 
-**[在线打开生成算法实验室](https://yellowxuuuu.github.io/generating-algorithm-research/)** · [试玩《移间》](https://yellowxuuuu.github.io/generating-algorithm-research/afterglance/rooms/index.html) · [第三次实验报告](https://yellowxuuuu.github.io/generating-algorithm-research/#report/rooms) · [阅读《错页馆》](https://yellowxuuuu.github.io/generating-algorithm-research/#report/library) · [阅读《折界》](https://yellowxuuuu.github.io/generating-algorithm-research/#report)
+**[在线打开生成算法实验室](https://yellowxuuuu.github.io/generating-algorithm-research/)** · [试玩《无址》](https://yellowxuuuu.github.io/generating-algorithm-research/afterglance/home/index.html) · [自由视角](https://yellowxuuuu.github.io/generating-algorithm-research/afterglance/home/index.html?seed=12&fly&pause) · [第四次实验报告](https://yellowxuuuu.github.io/generating-algorithm-research/#report/home) · [《移间》](https://yellowxuuuu.github.io/generating-algorithm-research/#report/rooms) · [《错页馆》](https://yellowxuuuu.github.io/generating-algorithm-research/#report/library) · [《折界》](https://yellowxuuuu.github.io/generating-algorithm-research/#report)
 
 公开网页无需登录。双击项目根目录的 `index.html`，可离线通读研究综述，查看 9 章专题笔记、19 个互动实验和 28 张术语图卡。图形由浏览器实时计算，论文、视频和源代码的外部链接需要联网。学习进度保存在当前浏览器中，按网址分别记录。
 
 顶部的「实验报告」收录 Three.js 实验。报告可以离线阅读。原型需要 WebGL 2，单击画面控制视角，WASD 移动，V 切换线框，Esc 释放鼠标。
 
+- [《无址》无限室内](index.html#report/home)让房间跟随玩家向外生成，随时改写背后或被墙和家具遮住的地方。按 C 切换自由视角，按 E 与家具互动。可以[移动一盏灯](index.html#report/cover)测试遮挡，再对照[六套客厅布置](index.html#report/living)。
 - [《移间》约束生成](index.html#report/rooms)让视野外的隔墙、门和房间逐步变化。用 [M 键平面图](afterglance/rooms/index.html?seed=389&map)观察改建，按 P 暂停或恢复，N 单步尝试。也可以[转动视锥](index.html#report/moves)，给一次真实的开门提案[调节温度](index.html#report/heat)。
 - [《错页馆》室内实验](index.html#report/library)沿视锥外的平面切开双层图书馆。切换[通路平面图](index.html#report/join)，再看[楼梯碰头的剖面](index.html#report/stair)。[进入报告中的图书馆](afterglance/bindery/index.html?seed=57024)或[随机生成另一座](afterglance/bindery/index.html)。
 - [《折界》曲面实验](index.html#report)从实景与线框对照图开始。拖动白线比较更新前后，接着查看[空间剖面](index.html#report/field)、[三角面生成](index.html#report/mesh)和[视锥保护](index.html#report/guard)。[进入曲面原型](afterglance/index.html)。
@@ -17,6 +18,19 @@
 互动实验建议从[噪声地形生成](index.html#lab/noise)开始。点击播放，看一张网格长成岛屿。点选海滩上的一格，升高海平面，比较地面高度和水位。下方的剖面图会跟着选中的行变化。接着试[回头时的房间](index.html#lab/turn)和[钥匙、门与捷径](index.html#lab/lock)，看看“东西还在”和“玩家能拿到”分别怎样验证。
 
 实验采用自编的小规模教学模型。世界模型一课用水量推演演示回访检验，声音一课用合成波形演示衰减。具体论文的实验条件和证据范围见各章笔记。
+
+## 无址 · 试玩记录
+
+打开[暂停的自由视角](https://yellowxuuuu.github.io/generating-algorithm-research/afterglance/home/index.html?seed=12&fly&pause)，在 16∶9 画幅下按四次 N。左前方的客厅变成厨房，小窗里的餐桌保持原样。橙框标出移走的家具，青绿色标出新增的家具。P 切换连续改建，M 查看平面图。自由观察时用 WASD 平移、Q 和 E 升降，按 C 回到玩家眼中。观察相机在玩家周围 12.5 米内活动。
+
+| 种子 12 | 初始画面 | 第 4 轮结束 |
+| --- | --- | --- |
+| 隔墙后 | ![客厅与沙发](lab/home/back-0.webp) | ![厨房的灶台和水槽](lab/home/back-44.webp) |
+| 玩家视角 | ![穿过木门能看见餐桌](lab/home/front-0.webp) | ![门与餐桌保持原样](lab/home/front-44.webp) |
+
+[从抽屉柜旁边开始](https://yellowxuuuu.github.io/generating-algorithm-research/afterglance/home/index.html?seed=71&pause)，向右下看，中心出现空心圆时按 E、空格或单击。也可拉窗帘、开柜门、整理床铺、点亮台灯、开水龙头或开灶。触屏轻点中央互动，双击左上角暂停或继续，右上角看平面图，左下角切视角，右下角单步。
+
+[空间生成](afterglance/home/space.js)在视距以外接起新的房间，整间回收远处的旧空间。地图可不断延伸，保留单层直角结构。窗景用着色器随机生成，活动范围在室内。[遮挡检查](afterglance/home/veil.js)只使用更新前后都存在的实心遮挡面。[家具布置](afterglance/home/life.js)兼顾通行、用途、采光、隐私与摆放距离。
 
 ## 移间 · 试玩记录
 
@@ -58,6 +72,7 @@ GitHub Pages 从公开仓库的 `main` 分支根目录自动发布。保留根�
 - 报告正文在 `lab/report.js`，交互图在 `lab/report-figures.js`，剖面复用 `afterglance/field.js`。运行 `node afterglance/check-surface.cjs` 复核报告中的几何测试。运行 `node tools/test-lab.mjs` 可核对图像和剖面数值。需要重拍实景时，运行 `node tools/capture-report.mjs`，用支持 WebGL 2 的浏览器打开终端打印的本机网址。脚本会覆盖 `lab/fold/` 里的八张 WebP 图，完成后自动停止服务。
 - 《错页馆》的报告和两幅图在 `lab/bindery.js`，直接读取原型的 `afterglance/bindery/plan.js`。用 `node afterglance/bindery/check.cjs` 检查可见三角面、改写期间转头、通路和楼梯。重拍室内图版使用 `node tools/capture-report.mjs bindery`，结果写到 `lab/bindery/`。
 - 《移间》的报告在 `lab/rooms.js`，与原型共用 `afterglance/rooms/plan.js` 和 `map.js`。运行 `node afterglance/rooms/check.cjs` 可复查几何、视野、逐门试走和 32 个种子的三组对照。重拍使用 `node tools/capture-report.mjs rooms`，打开终端里的本地链接，输出到 `lab/rooms/`。
+- 《无址》的报告在 `lab/home.js`，复用 `afterglance/home/` 中的生成和遮挡算法。运行 `node afterglance/home/check.cjs` 检查几何边界、门缝、互动、长距离行走及布置评分。运行 `node tools/capture-home.mjs` 并打开终端给出的本机网址，重拍 `lab/home/` 中的八张图并比较 WebGL 帧缓冲区中的像素。
 - 综述正文和目录标题在 `lab/essay.js` 中。段落之间空一行，三级标题用 `###`，以 `@` 起头的单独一段对应 `lab/essay-figures.js` 中的图名。排版、搜索和阅读定位由 `lab/essay.css`、`lab/essay-reader.js` 负责。
 - 专题笔记的图解、步骤和判断题在 `lab/guide.js`。场景由 `lab/atlas.js`、`lab/illustrations.js`、`lab/boards.js` 绘制，`lab/reader.js` 负责交互和原文。表格的导读问题在 `lab/methods.js` 中，按各章表格顺序排列。图卡的两幅示意图及图注在 `lab/cards.js` 中，顺序与 `lab/terms.js` 一致。
 - 各实验通过 `define` 注册。参考 `lab/maps.js` 中的数据结构填写问题、参数、提示、讲解、伪代码和测验，使用 `build` 生成可回看的帧。新增脚本时在 `index.html` 的 `lab/app.js` 之前引入。术语在 `lab/terms.js` 中维护。

@@ -17,7 +17,7 @@ const foldReport=(()=>{
           <input type="range" min="0" max="100" value="49" id="fold-split" aria-label="左右拖动，调整更新前的画面占比">
         </div>
         <div class="fold-toolbar">
-          <div role="group" aria-label="观察方向"><button type="button" data-plate="back" aria-pressed="true">身后</button><button type="button" data-plate="front" aria-pressed="false">正前方</button></div>
+          <div role="group" aria-label="观察方向"><button type="button" data-plate="back" aria-pressed="true">${folder==="home"?"自由视角":"身后"}</button><button type="button" data-plate="front" aria-pressed="false">${folder==="home"?"玩家视角":"正前方"}</button></div>
           <label><input id="fold-wire" type="checkbox">显示线框</label>
         </div>
         <figcaption><b>图 1</b>　拖动白线对齐同一处轮廓。<span id="fold-note" aria-live="polite"></span></figcaption>
@@ -174,7 +174,8 @@ matter[p] += w × (paint[p] − matter[p])</code></pre>
   const series=[
     {folder:"fold",name:"折界",topic:"曲面",items:foldItems,markup,draw:figures},
     {folder:"bindery",name:"错页馆",topic:"室内",...binderyReport},
-    {folder:"rooms",name:"移间",topic:"约束",...roomsReport}
+    {folder:"rooms",name:"移间",topic:"约束",...roomsReport},
+    {folder:"home",name:"无址",topic:"遮挡",...homeReport}
   ];
   let active=0,current=series[0],items=foldItems;
   const find=id=>series.find(s=>s.items.some(([key])=>key===id))||series[0];
@@ -216,6 +217,12 @@ matter[p] += w × (paint[p] − matter[p])</code></pre>
       before.src=folder+view+"-0"+suffix;
       after.src=folder+view+"-44"+suffix;
       const type=wire.checked?"线框":"实景",back=view==="back";
+      if(current.folder==="home"){
+        before.alt=type+"，更新前，"+(back?"沙发、茶几和单人椅围成客厅。":"木门左侧的抽屉柜和右侧的书架。");
+        after.alt=type+"，更新后，"+(back?"水槽、炉灶和小推车出现在同一间房。":"抽屉柜、书架、门外的餐桌都留在原位。");
+        $("fold-note").textContent=back?"从一侧拉到另一侧，看沙发沿墙的位置。再对照玩家视角。":"这两张"+type+"图逐字节相同。仔细看门框内侧和远处的餐桌。";
+        return;
+      }
       if(current.folder==="rooms"){
         before.alt=type+"，更新前，"+(back?"左侧是门洞，正对一面实墙。":"吊灯下的门框与窗边长椅。");
         after.alt=type+"，更新后，"+(back?"左侧封上，正对远窗的新通道打开。":"吊灯、门框与长椅留在原位。");

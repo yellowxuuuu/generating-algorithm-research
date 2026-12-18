@@ -112,7 +112,7 @@ function experiment(s) {
     '<section class="learn"><div class="tabs">'+[["book","原理讲解"],["code","伪代码"],["quiz","随堂小测"]].map(([img,title],i)=>'<button data-tab="'+i+'" aria-pressed="'+(i===0)+'">'+icon(img,18)+title+'</button>').join("")+
     '<a href="#notes/'+s.chapter+'">'+icon("notebook",17)+'本章图解</a></div><div id="detail"></div></section>';
   const next=experiments[experiments.indexOf(s)+1];
-  if(s.id==="turn")main.insertAdjacentHTML("beforeend",'<div class="continue"><a href="#report/rooms">'+icon("book",17)+'《移间》实验报告</a><span>同一间房能换个出口吗？转动视锥，看哪些墙还能移动。</span></div>');
+  if(s.id==="turn")main.insertAdjacentHTML("beforeend",'<div class="continue"><a href="#report/home">'+icon("book",17)+'《无址》实验报告</a><span>切到自由视角，看隔墙后的客厅怎样变成厨房。</span></div>');
   if(next)main.insertAdjacentHTML("beforeend",'<div class="continue"><a href="#lab/'+next.id+'">'+icon("flask",17)+'下一个实验　'+next.name+'</a><span>'+next.question+'</span></div>');
   const canvas=$("display"), c=canvas.getContext("2d"),stage=$("stage"),timeline=$("timeline"),viewer=$("viewer");
   const $action=a=>viewer.querySelector('[data-action="'+a+'"]');
@@ -436,7 +436,7 @@ document.addEventListener("click",e=>{
       showDialog("实验进度",'<p>已学会 '+visited.size+' / '+experiments.length+' 个实验。'+(storage?"进度保存在当前浏览器。":"当前浏览器仅在本次打开时保留进度。")+'</p><div class="progress-list">'+experiments.map(link).join("")+'</div>');break;
     case "help":
       showDialog("使用指南",'<p>程序化内容生成（PCG）用一组规则或样本生成地图、人物和事件。这里的实验都用简化的小例子展示其中一个决定。</p>'+
-        [["book","研究综述","跟着一把钥匙读完九节。点文中的链接进入实验，点顶部的返回综述能回到刚读的段落。"],["notebook","专题笔记","图解下方接着调研原文。可以直接对照整张表，也可以逐条看。"],["play","互动实验","初始画面先展示效果。点击播放，拖动进度条或用左右方向键拆开每一步。空格可以暂停和继续。"],["sliders","每次只改一个条件","拖滑杆或切换选项。点参数旁的问号了解含义，用重置恢复初始示例。"],["layers","实验报告","拖动白线对照实景，在《移间》里转动视锥，给开门提案调温。也可以回看《折界》和《错页馆》的剖面与复现步骤。"],["book","术语图卡","切换图卡的前后画面，下方附有释义和对应实验。看图猜词可以练习区分相近概念。"]].map(([img,t,p])=>'<div class="how">'+icon(img,21)+'<div><h3>'+t+'</h3><p>'+p+'</p></div></div>').join(""));break;
+        [["book","研究综述","跟着一把钥匙读完九节。点文中的链接进入实验，点顶部的返回综述能回到刚读的段落。"],["notebook","专题笔记","图解下方接着调研原文。可以直接对照整张表，也可以逐条看。"],["play","互动实验","初始画面先展示效果。点击播放，拖动进度条或用左右方向键拆开每一步。空格可以暂停和继续。"],["sliders","每次只改一个条件","拖滑杆或切换选项。点参数旁的问号了解含义，用重置恢复初始示例。"],["layers","实验报告","拖动白线对照实景，在《无址》里移动灯的位置，比较六种客厅布置。也可以切换到前三次实验查看剖面和复现步骤。"],["book","术语图卡","切换图卡的前后画面，下方附有释义和对应实验。看图猜词可以练习区分相近概念。"]].map(([img,t,p])=>'<div class="how">'+icon(img,21)+'<div><h3>'+t+'</h3><p>'+p+'</p></div></div>').join(""));break;
     case "close":modal.close();break;
   }
 });

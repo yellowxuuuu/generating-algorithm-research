@@ -9,7 +9,8 @@ const Rooms=(()=>{
   function random(seed){
     let s=seed|0;
     return ()=>{
-      let x=s+=0x6d2b79f5;
+      // Keep the generator on its 32-bit cycle even on very long walks.
+      let x=s=(s+0x6d2b79f5)|0;
       x=Math.imul(x^x>>>15,x|1);
       x^=x+Math.imul(x^x>>>7,x|61);
       return ((x^x>>>14)>>>0)/4294967296;

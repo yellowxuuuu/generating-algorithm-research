@@ -184,18 +184,25 @@ const Stone=(()=>{
     // hide the very boundary inconsistencies the inspection is meant to show.
     const lines=new T.ShaderMaterial({
       wireframe:true,transparent:true,depthWrite:false,
-      vertexShader:`varying float depth;
+      uniforms:{clipRadius:{value:0},cut:{value:0}},
+      vertexShader:`varying float depth,level;varying vec3 offset;
         void main(){
           vec4 eye=modelViewMatrix*vec4(position,1.);
+          offset=eye.xyz;
+          level=position.y;
           depth=-eye.z;
           gl_Position=projectionMatrix*eye;
           gl_Position.z-=.00007*gl_Position.w;
         }`,
-      fragmentShader:`varying float depth;
-        void main(){gl_FragColor=vec4(.003,.027,.044,.87*(1.-smoothstep(3.,13.,depth)));}`
+      fragmentShader:`varying float depth,level;varying vec3 offset;uniform float clipRadius,cut;
+        void main(){if((cut>0.&&level>cut)||(clipRadius>0.&&length(offset)>clipRadius))discard;
+          gl_FragColor=vec4(.003,.027,.044,.87*(1.-smoothstep(3.,13.,depth)));}`
     });
     return wire=>{
       renderer.getDrawingBufferSize(size);
+      uniforms.limits.value.set(camera.near,camera.far);
+      lines.uniforms.clipRadius.value=camera.userData.clipRadius||0;
+      lines.uniforms.cut.value=camera.userData.cut||0;
       target.setSize(size.x,size.y);
       uniforms.pixel.value.set(1/size.x,1/size.y);
       uniforms.worldAxes.value.setFromMatrix4(camera.matrixWorld);

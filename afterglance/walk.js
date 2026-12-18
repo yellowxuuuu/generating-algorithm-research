@@ -18,8 +18,12 @@
   const world=new Manifold(scene);
   if(world.start){
     camera.position.set(world.start.x,world.ground+1.62,world.start.z);
-    camera.far=48;
+    camera.far=world.far||48;
+    pitch=world.pitch??pitch;
     camera.updateProjectionMatrix();
+    if(world.fly){
+      camera.rotation.set(pitch,yaw,0);world.observe(camera);pitch=camera.rotation.x;
+    }
   }
   const keys=new Set(),moveStick=new T.Vector2();
   let walking=null,looking=null,fromX,fromY,lastX,lastY,freeLook=false,edgeTurn=0;
@@ -37,8 +41,22 @@
     keys.clear();
   });
   const controls=['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','KeyR','KeyF','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
+  if(world.observe)controls.push('Space');
+  function switchView(){
+    camera.rotation.set(pitch,yaw,0);
+    world.observe(camera);
+    yaw=camera.rotation.y;pitch=camera.rotation.x;
+    velocity.set(0,0);keys.clear();edgeTurn=0;
+  }
+  if(world.observe)world.switchView=switchView;
   addEventListener('keydown',e=>{
     if(e.code==='Escape'){freeLook=false;edgeTurn=0;canvas.style.cursor='grab';}
+    if(world.observe&&e.code==='KeyC'&&!e.repeat&&!e.ctrlKey&&!e.metaKey){
+      switchView();return;
+    }
+    if(world.act&&!world.observer&&(e.code==='Space'||e.code==='KeyE')&&!e.ctrlKey&&!e.metaKey){
+      e.preventDefault();if(!e.repeat)world.act(camera);return;
+    }
     if(e.code==='KeyV'&&!e.repeat)wire=!wire;
     if(!controls.includes(e.code))return;
     e.preventDefault(); keys.add(e.code);
@@ -49,6 +67,9 @@
     pitch=T.MathUtils.clamp(pitch-dy*speed,-1.42,1.49);
   }
   canvas.addEventListener('pointerdown',e=>{
+    if(world.act&&e.pointerType==='mouse'&&e.button===0&&freeLook){
+      world.act(camera);return;
+    }
     if(document.pointerLockElement===canvas)return;
     if(e.pointerType==='mouse'){
       if(e.button===0)activateMouse();
@@ -99,7 +120,8 @@
   let stride=0;
   function walk(dt) {
     const held=(...items)=>Number(items.some(k=>keys.has(k)));
-    yaw+=(held('ArrowLeft','KeyQ')-held('ArrowRight','KeyE')+edgeTurn)*dt*2.22;
+    const turn=world.observe?0:held('KeyQ')-held('KeyE');
+    yaw+=(held('ArrowLeft')-held('ArrowRight')+turn+edgeTurn)*dt*2.22;
     pitch=T.MathUtils.clamp(pitch+(held('KeyR')-held('KeyF'))*dt*1.86,-1.42,1.49);
     const side=held('KeyD')-held('KeyA')+moveStick.x;
     const front=held('KeyW','ArrowUp')-held('KeyS','ArrowDown')-moveStick.y;
@@ -109,6 +131,13 @@
     velocity.x+=((side*c-front*s)*k-velocity.x)*lerp;
     velocity.y+=((-side*s-front*c)*k-velocity.y)*lerp;
     const p=camera.position,x=p.x,z=p.z;
+    if(world.observer){
+      p.x+=velocity.x*dt;p.z+=velocity.y*dt;
+      p.y=T.MathUtils.clamp(p.y+(held('Space','KeyE')-held('KeyQ'))*dt*4,.17,13);
+      world.limitFlight(p);
+      camera.rotation.set(pitch,yaw,0);
+      return;
+    }
     world.move(p,velocity.x*dt,velocity.y*dt);
     const dist=Math.hypot(p.x-x,p.z-z);
     stride+=dist*4.8;
@@ -124,7 +153,8 @@
     last=now;
     walk(dt);
     world.update(camera,dt);
-    display(wire);
+    if(world.draw)world.draw(display,camera,wire,renderer);
+    else display(wire);
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);

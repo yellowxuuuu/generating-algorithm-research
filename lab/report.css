@@ -6,6 +6,19 @@
 .room-replay .fold-toolbar,.room-heat .fold-toolbar{justify-content:center}
 .room-replay canvas{position:static;display:block;width:min(100%,490px);height:auto;margin:auto;border-radius:6px}
 .room-heat svg{display:block;max-width:620px;margin:auto}
+.home-demo .fold-toolbar{justify-content:center;flex-wrap:wrap;gap:8px}
+.home-demo .fold-toolbar button{padding-inline:clamp(7px,2.2vw,19px)}
+.home-demo .fold-toolbar div{flex-wrap:wrap;justify-content:center}
+.home-demo svg{display:block;max-width:570px;margin:auto}
+.home-demo .home-costs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px auto 0;max-width:560px;color:#4a5c73;font-variant-numeric:tabular-nums}
+.home-costs span{display:flex;justify-content:space-between;align-items:center;gap:3px;background:white;padding:4px 9px;border-radius:4px}
+.home-costs b{color:#174ba8}
+.home-report .fold-kicker span{margin-right:auto}
+.home-report .fold-kicker a:first-of-type{background:#e4effd;color:#194aa8}
+@media(max-width:720px),(min-width:941px) and (max-width:1050px){
+  .report-series{gap:clamp(8px,3vw,22px)}
+  .report-series a span{display:none}
+}
 .room-study table{width:100%;min-width:0;border-collapse:collapse;font-size:1em;line-height:1.5;font-variant-numeric:tabular-nums}
 .room-study :is(th,td){min-width:0;white-space:normal;vertical-align:middle;background:transparent;text-align:right;padding:12px 10px;border-bottom:1px solid #d7e1eb}
 .room-study th{font-weight:560}
@@ -16,8 +29,14 @@
 #fold-join .fold-toolbar,#fold-stair .fold-toolbar{justify-content:center}
 #fold-join .fold-toolbar button,#fold-stair .fold-toolbar button{padding-inline:clamp(8px,2vw,23px)}
 @media(max-width:520px){
-  .report-series{gap:17px;margin-top:0;font-size:.96rem}
+  .report-series{gap:0;justify-content:space-between;margin-top:0;font-size:.96rem}
   .report-series a span{display:none}
+  .home-demo .home-costs{font-size:.86em;gap:4px}
+  .home-costs span{padding-inline:6px}
+  .home-report .fold-kicker{margin-left:0;gap:6px}
+  .home-report .fold-kicker a{padding-inline:8px}
+  .home-report .fold-toolbar button{padding-inline:9px}
+  .home-report .fold-plate .fold-toolbar{flex-wrap:wrap;gap:4px}
   .room-study table{font-size:.89em}
   .room-study :is(th,td){padding:9px 4px}
   .room-study th:first-child{max-width:6em}
