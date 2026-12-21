@@ -24,6 +24,7 @@ const Manifold=(()=>{
         if(e.code==="KeyP")this.paused=!this.paused;
         if(e.code==="KeyN"){this.paused=true;this.once=true;}
       });
+      installTuning(this,query);
       let tap=0,corner;
       document.addEventListener("pointerdown",e=>{
         if(e.pointerType!=="touch")return;
@@ -134,6 +135,7 @@ const Manifold=(()=>{
       for(const [v,left] of this.run.locks){
         if(left<dt)this.run.locks.delete(v);else this.run.locks.set(v,left-dt);
       }
+      const period=this.run.settings.period;
       if(this.once||this.time>=period){
         this.time=this.once?0:this.time%period;this.once=false;
         const move=this.run.step(g,this.previous||g);

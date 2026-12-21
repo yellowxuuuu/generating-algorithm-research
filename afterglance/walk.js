@@ -111,10 +111,12 @@
     }
   });
   canvas.addEventListener('mouseleave',()=>{edgeTurn=0;});
-  addEventListener('blur',()=>{
+  function releaseLook(){
     freeLook=false;edgeTurn=0;canvas.style.cursor='grab';
     keys.clear();release({pointerId:walking});release({pointerId:looking});
-  });
+  }
+  addEventListener('blur',releaseLook);
+  if(world.observe)world.releaseLook=releaseLook;
 
   const velocity=new T.Vector2();
   let stride=0;

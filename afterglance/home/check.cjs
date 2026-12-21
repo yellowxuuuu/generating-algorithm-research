@@ -145,4 +145,16 @@ function sample(){
   assert(b<a&&last>first&&stats.occluded>50);
   console.log("six layouts", {n,first,last,raw:a/n,ranked:b/n,items:items/n},stats,kinds);
 }
-bounds();sightChecks();longWalk();sample();
+function tuning(){
+  for(const structure of [0,1]){
+    const w=new S(12),g=V.lens(...w.eye);
+    Object.assign(w.settings,{structure,cover:false,inhabit:1,drafts:2,temperature:0});
+    for(let i=0;i<50;i++){
+      const m=w.step(g);if(!m)continue;
+      assert.equal(m.verdict,"outside");assert(m.delta<=0);
+      assert.equal(m.op==="inhabit",!structure);
+    }
+    assert(w.edits>0);verify(w.s);
+  }
+}
+bounds();sightChecks();longWalk();sample();tuning();

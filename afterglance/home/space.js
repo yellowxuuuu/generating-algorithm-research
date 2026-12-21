@@ -167,7 +167,7 @@ const Home=(()=>{
     }
     return {rs,op:"slide"};
   }
-  function structure(s,r,rng,focus){
+  function structure(s,r,rng,focus,{temperature=1}={}){
     let op,replace,rs=s.rs;
     if(rng()<.5){
       const edit=roomEdit(s,r,rng);if(!edit)return;
@@ -185,19 +185,19 @@ const Home=(()=>{
     if(!t)return;
     prepare(t,s,rng,focus);
     const delta=cost(t)-cost(s);
-    return rng()<Rooms.chance(delta,1.06)?{op,t,delta}:null;
+    return rng()<Rooms.chance(delta,1.06*temperature)?{op,t,delta}:null;
   }
-  function furniture(s,r,rng){
+  function furniture(s,r,rng,{temperature=1,inhabit=.18,drafts=5}={}){
     const prev=s.life.get(r),c=Life.context(r,s.sides.get(r));
     let list=prev.list.slice(),role=prev.role,op;
     const k=rng();
-    if(!list.length||k<.18){
+    if(!list.length||k<inhabit){
       const neighbors=s.neighbors.get(r).map(n=>s.life.get(n).role);
-      const draft=Life.furnish(c,neighbors,rng,5);
+      const draft=Life.furnish(c,neighbors,rng,drafts);
       op="inhabit";list=draft.list;role=draft.role;
     }else{
       const i=Math.floor(rng()*list.length),o=list[i];
-      if(k<.52){
+      if(k<inhabit+(1-inhabit)*(.34/.82)){
         // Even with unchanged furniture the evidence of use can change.
         op="trace";list[i]={...o,seed:rng()*1e8|0,on:rng()<.46};
       }else{
@@ -216,7 +216,7 @@ const Home=(()=>{
     }
     const score=Life.score(c,list,role);
     const delta=score.total-prev.score.total;
-    if(rng()>=Rooms.chance(delta,.83))return;
+    if(rng()>=Rooms.chance(delta,.83*temperature))return;
     const t={...s,life:new Map(s.life)};
     t.life.set(r,{list,role,score});
     return {t,op,delta};
