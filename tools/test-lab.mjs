@@ -297,8 +297,8 @@ for(const fixed of [false,true]){
 }
 console.log("Passed: 3 library plan states and 36 stair sections.");
 const rooms=api.roomsReport,roomArticle=rooms.markup(report.comparison("rooms"));
-assert(read("index.html").includes('data-route="report" href="#report/home"'));
-assert.equal(report.series.length,4);
+assert(read("index.html").includes('data-route="report" href="#report/wing"'));
+assert.equal(report.series.length,5);
 const unique=new Set();
 for(const entry of report.series)for(const [id] of entry.items){
   assert(!unique.has(id));unique.add(id);
@@ -326,6 +326,21 @@ for(const idx of [7,10,13]){
   }
 }
 console.log("Passed: 657 view decisions and 603 temperature settings on recorded proposals.");
+const wing=report.series.find(s=>s.folder==="wing");
+const wingArticle=wing.markup(report.comparison("wing"));
+for(const [id] of wing.items)assert(wingArticle.includes('id="fold-'+id+'"'));
+for(const [,link] of wingArticle.matchAll(/href="(afterglance\/[^"]+)"/g))assert(existsSync(path(link.split("?")[0])),link);
+assert.doesNotMatch(wingArticle,/undefined|NaN|Infinity/);
+assert(wing.bays(49,0,false).count[2]>0&&wing.bays(49,0,false).count[0]>0);
+for(let a=0;a<=88;a+=2)for(let b=-70;b<=70;b+=5){
+  const x=wing.bays(a,b,false),y=wing.bays(a,b,true);
+  for(const z of [x,y]){
+    assert.doesNotMatch(z.svg,/undefined|NaN|Infinity/);
+    assert.equal(z.count.reduce((s,n)=>s+n,0),15);
+  }
+  assert.equal(y.count[0],x.count[0]);assert(y.count[2]<=x.count[2]);
+}
+console.log("Passed: 2,610 shelf views including previous-frame protection.");
 const home=report.series.find(s=>s.folder==="home");
 const homeArticle=home.markup(report.comparison("home"));
 for(const [id] of home.items)assert(homeArticle.includes('id="fold-'+id+'"'));

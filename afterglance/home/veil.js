@@ -8,6 +8,7 @@ const Veil=(()=>{
     chest:1.53,tea:1.08,night:1.32,rack:1.96,fern:1.9,lamp:2.24,sink:2.31,range:2.36,dine:1.38,cart:1.51};
   const wrap=(r,y,h)=>[...r,y,h];
   function box(v){
+    if(v.volume)return v.volume;
     if(v.kind)return wrap(Life.expand(v.box,.046),0,heights[v.kind]);
     if(v.a!==undefined)return wrap(bounds(v.a,v.p,v.lo-.04,v.hi+.04,.159),0,3.26);
     return wrap(v,-.12,3.38);

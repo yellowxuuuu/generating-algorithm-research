@@ -158,6 +158,25 @@ const Stone=(()=>{
       c+=smoothstep(8.,22.4,length(pos))*(mist-vec3(.087,.164,.21));
       float visibility=exp(-.315*ao*(1.-smoothstep(10.,18.,-pos.z)));
       c*=mix(vec3(.075,.156,.21),vec3(1.),visibility);
+#ifdef CONTACT
+      // Trace toward the high window in the visible depth buffer. An
+      // unseen object can never cast a moving shadow across this image.
+      vec3 sun=normalize(vec3(-.67,1.,.43))*worldAxes;
+      if(dot(N,sun)>.15&&pos.z> -9.){
+        float shadow=0.;
+        for(int i=0;i<12;i++){
+          float k=(float(i)+seed+.7)/12.7;
+          vec3 q=pos+N*.009+sun*(.018+.81*k*k);
+          if(q.z>=-.04)break;
+          vec2 uv=.5-.5*q.xy/(q.z*lens);
+          if(any(greaterThan(abs(uv-.5),vec2(.498))))break;
+          float dz=viewPoint(uv).z-q.z;
+          float occluder=smoothstep(.006,.037,dz)*(1.-smoothstep(.11,.33,dz));
+          shadow=max(shadow,occluder*(1.-k*k));
+        }
+        c*=mix(vec3(1.),vec3(.40,.49,.64),shadow);
+      }
+#endif
       c+=glow*.039;
       c=max(c,vec3(.0001));
       c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);
@@ -176,7 +195,7 @@ const Stone=(()=>{
     screen.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
       uniforms,depthWrite:false,depthTest:false,
       vertexShader:'varying vec2 st; void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader:finish
+      defines:scene.userData.contact?{CONTACT:1}:{},fragmentShader:finish
     })));
     const size=new T.Vector2();
     renderer.setClearColor(new T.Color(.087,.164,.21));

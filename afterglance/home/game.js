@@ -14,7 +14,9 @@ const Manifold=(()=>{
       this.fly=query?.has("fly");
       this.ray=new T.Raycaster();this.ray.far=3.35;
       this.debug=new T.Group();scene.add(this.debug);this.debug.visible=false;
-      this.sync(x,z);
+      if(World.extension)this.extension=new World.extension(this,query);
+      this.sync(this.start.x,this.start.z);
+      this.extension?.ready();
       if(typeof document==="undefined"||!document.getElementById("plan"))return;
       const get=id=>document.getElementById(id);
       this.map=get("plan");this.thumb=get("thumb");this.dot=get("dot");this.map.hidden=!query.has("map");
@@ -46,7 +48,7 @@ const Manifold=(()=>{
         this.scene.remove(m);m.geometry.dispose();this.meshes.delete(v);
       }
       for(const v of items)if(!this.meshes.has(v)){
-        const mesh=Dwelling.build(v,this.mat,this.run.seed);
+        const mesh=this.extension?.build(v)??Dwelling.build(v,this.mat,this.run.seed);
         mesh.updateMatrixWorld();this.meshes.set(v,mesh);this.scene.add(mesh);
       }
       this.cache=[x,z];this.objects=Array.from(this.meshes.values());
@@ -60,6 +62,7 @@ const Manifold=(()=>{
       return v&&Dwelling.action(v)?v:null;
     }
     act(camera){
+      if(this.observer||this.extension?.act(camera))return;
       const v=this.target(camera);
       if(!v)return;
       this.flip(v);
@@ -86,6 +89,7 @@ const Manifold=(()=>{
         camera.position.x-=Math.sin(yaw)*1.24;camera.position.z-=Math.cos(yaw)*1.24;
         camera.position.y=10.95;camera.rotation.set(-1.235,yaw,0);
         camera.far=33;
+        if(this.extension?.split)this.extension.frameShelf(camera,true);
       }
       camera.updateProjectionMatrix();
     }
@@ -113,6 +117,7 @@ const Manifold=(()=>{
       const eye=new T.Mesh(new T.ConeGeometry(.16,.52,8),new T.MeshBasicMaterial({color:0x5cefff}));
       eye.position.set(g.x-.36*Math.sin(g.yaw),1.615,g.z-.36*Math.cos(g.yaw));
       eye.rotation.set(-Math.PI/2,g.yaw,0,"YXZ");add(eye);
+      if(this.extension?.split)for(const o of this.indicator)o.visible=false;
       for(const h of this.history)for(const v of h.change.gone){
         const [x,z,u,w,y,top]=Veil.box(v);
         const guide=new T.Box3Helper(new T.Box3(new T.Vector3(x,y,z),new T.Vector3(u,Math.min(top,2.45),w)),0xff6432);
@@ -136,20 +141,23 @@ const Manifold=(()=>{
         if(left<dt)this.run.locks.delete(v);else this.run.locks.set(v,left-dt);
       }
       const period=this.run.settings.period;
-      if(this.once||this.time>=period){
+      if(this.once||(!this.paused&&this.time>=period)){
         this.time=this.once?0:this.time%period;this.once=false;
-        const move=this.run.step(g,this.previous||g);
+        const prev=this.previous||g;
+        const move=this.run.step(g,prev);
         if(this.paused)this.history=[];
         if(move){
           this.history.push({...move,alpha:1});
           changed=true;
         }
+        this.extension?.step(g,prev,move);
       }
       if(changed||Math.hypot(x-this.cache[0],z-this.cache[1])>.76)this.sync(x,z);
       if(this.tap){this.tap=false;this.act(camera);}
+      this.extension?.update(player,dt,g,this.previous||g);
       this.previous=g;
       if(this.map&&!this.map.hidden)HomeView.map(this.map,this.run.s,g,this.history,this.paused);
-      if(this.dot)this.dot.hidden=!this.target(camera);
+      if(this.dot)this.dot.hidden=this.extension?.aiming||!this.target(camera);
     }
     draw(display,camera,wire,renderer){
       camera.userData.cut=this.mat.uniforms.cut.value=0;this.mat.uniforms.radius.value=this.far;this.debug.visible=false;
@@ -171,13 +179,15 @@ const Manifold=(()=>{
         camera.position.copy(position);camera.rotation.copy(rotation);camera.far=far;
         camera.updateMatrixWorld();camera.updateProjectionMatrix();
       }
-      if(this.observer!==this.overlayEye||this.overlayEdit!==this.run.edits||this.overlayCount!==this.history.length){
-        this.overlay(this.previous);this.overlayEye=this.observer;this.overlayEdit=this.run.edits;this.overlayCount=this.history.length;
+      const revision=this.run.edits+(this.extension?.tallies.edits||0);
+      if(this.observer!==this.overlayEye||this.overlayEdit!==revision||this.overlayCount!==this.history.length){
+        this.overlay(this.previous);this.overlayEye=this.observer;this.overlayEdit=revision;this.overlayCount=this.history.length;
       }
       for(const o of this.indicator)if(o.userData.edit)o.material.opacity=o.userData.edit.alpha;
       for(const h of this.history)for(const v of h.change.born){
         const m=this.meshes.get(v);if(m)m.userData.flash=h.alpha;
       }
+      this.extension?.highlight(this.history);
       this.debug.visible=true;camera.userData.cut=this.mat.uniforms.cut.value=camera.position.y>3.12?3.015:0;
       camera.userData.clipRadius=this.mat.uniforms.radius.value=34;
       display(wire);

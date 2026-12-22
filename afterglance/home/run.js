@@ -33,14 +33,15 @@ class Household{
     if(previous!==g)views.push(Veil.view(s,previous));
     const near=s.rs.filter(r=>Life.gap(...focus,r)<9.8);
     const local=near.filter(r=>Life.gap(...focus,r)<4.6);
+    const here=p.roomBias&&local.find(r=>Life.gap(...focus,r)===0);
     for(let k=0;k<limit;k++){
-      const r=Home.pick(local.length&&rng()<p.local?local:near,rng);
+      const r=here&&rng()<p.roomBias?here:Home.pick(local.length&&rng()<p.local?local:near,rng);
       if(!r)break;
       const m=rng()<p.structure?Home.structure(s,r,rng,focus,p):Home.furniture(s,r,rng,p);
       if(!m)continue;
       const change=Home.diff(s,m.t);
       if(!change.born.length&&!change.gone.length)continue;
-      if(change.gone.some(v=>this.locks.has(v)))continue;
+      if(change.gone.some(v=>this.locks.has(v)||this.anchors?.has(v)))continue;
       if(!change.gone.concat(change.born).some(v=>Life.gap(...focus,Veil.box(v))<10.5))continue;
       const verdict=Veil.check(change,views);
       if(!p.cover&&verdict==="occluded")continue;

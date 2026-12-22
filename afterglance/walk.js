@@ -20,9 +20,14 @@
     camera.position.set(world.start.x,world.ground+1.62,world.start.z);
     camera.far=world.far||48;
     pitch=world.pitch??pitch;
+    yaw=world.yaw??yaw;
     camera.updateProjectionMatrix();
+    if(world.extension?.split){
+      world.extension.frameShelf(camera,false);
+      pitch=camera.rotation.x;yaw=camera.rotation.y;
+    }
     if(world.fly){
-      camera.rotation.set(pitch,yaw,0);world.observe(camera);pitch=camera.rotation.x;
+      camera.rotation.set(pitch,yaw,0);world.observe(camera);pitch=camera.rotation.x;yaw=camera.rotation.y;
     }
   }
   const keys=new Set(),moveStick=new T.Vector2();

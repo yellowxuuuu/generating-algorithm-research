@@ -4,7 +4,7 @@ function installTuning(world,query){
   const panel=document.createElement("aside");
   panel.id="tuning";
   panel.innerHTML=`
-    <header><strong>无址　/　生成参数</strong><button data-close>收起 H</button></header>
+    <header><strong>${document.title}　/　生成参数</strong><button data-close>收起 H</button></header>
     <small>种子 ${run.seed}　·　下一轮生效</small>
     <div><button data-play></button><button data-step>单步 N</button><button data-view></button></div>
     <section></section>
@@ -15,7 +15,7 @@ function installTuning(world,query){
   const el=s=>panel.querySelector(s);
   const fields=[
     ["period","更新间隔",.1,3,.01,n=>n.toFixed(2)+" 秒"],
-    ["tries","每轮最多尝试",1,32,1,String],
+    ["tries",world.extension?"大件尝试上限":"每轮最多尝试",world.extension?0:1,32,1,String],
     ["local","优先选近处",0,1,.01],
     ["structure","结构提案占比",0,1,.01],
     ["inhabit","家具提案中整屋重布置",0,1,.01],
@@ -23,6 +23,10 @@ function installTuning(world,query){
     ["temperature","温度倍率",0,4,.05,n=>n.toFixed(2)+" ×"]
   ];
   const render=[];
+  if(world.extension){
+    fields.unshift(["details","部件更新上限",0,6,1,String],["roomBias","大件优先选本房",0,1,.01]);
+    el('[data-close]').title="按 H 切换";
+  }
   for(const [key,name,min,max,step,format=n=>Math.round(n*100)+"%"] of fields){
     const label=document.createElement("label");
     label.innerHTML=name+'<output></output><input type="range">';
@@ -56,6 +60,8 @@ function installTuning(world,query){
     url.search="";
     const q=url.searchParams;
     q.set("seed",run.seed);q.set("tune","1");
+    if(query.has("free"))q.set("free","1");
+    if(world.extension?.split)q.set("split","1");
     if(world.observer)q.set("fly","1");
     if(world.paused)q.set("pause","1");
     for(const key in defaults)q.set(key,Number(p[key]));
@@ -85,7 +91,9 @@ function installTuning(world,query){
     if(panel.hidden)return;
     el("[data-play]").textContent=world.paused?"继续 P":"暂停 P";
     el("[data-view]").textContent=world.observer?"回到玩家 C":"自由视角 C";
-    el("footer").textContent="已更新 "+run.edits+" 次　·　其中靠遮挡 "+run.stats.occluded+" 次";
+    const n=world.extension?.tallies;
+    el("footer").textContent=n?`大件 ${run.edits} · 部件 ${n.edits} · 本房部件 ${n.same} · 两米内 ${n.close}`:
+      "已更新 "+run.edits+" 次　·　其中靠遮挡 "+run.stats.occluded+" 次";
   }
   refresh();setInterval(refresh,150);
 }

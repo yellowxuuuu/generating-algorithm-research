@@ -5,7 +5,7 @@ const Dwelling=(()=>{
   const ember=[2.62,1.43,.53],milk=[1.74,1.16,.78];
   const fabrics=[0xb25232,0x27605e,0x697646,0xcd8543,0x416985,0xd4b491,0x785653];
   const water=0x386468;
-  function build(v,mat,seed){
+  function build(v,mat,seed,details=null){
     const b=new Batch(),box=(...a)=>b.box(...a);
     const cyl=(x,y,z,w,h,c,k=0)=>b.add(drum,x,y,z,w,h,w,c,k);
     const orb=(x,y,z,w,h,d,c,tilt=0,k=0)=>b.add(ball,x,y,z,w,h,d,c,k,tilt);
@@ -263,6 +263,7 @@ const Dwelling=(()=>{
       }
     }
     if(v.kind)furnish();else if(v.a!==undefined)wall();else room();
+    if(details)details(b,v);
     const mesh=b.mesh(mat);mesh.position.set(cx,0,cz);mesh.userData.part=v;
     mesh.userData.flash=0;
     mesh.onBeforeRender=(_r,_s,_c,_g,m)=>{

@@ -112,7 +112,7 @@ function experiment(s) {
     '<section class="learn"><div class="tabs">'+[["book","原理讲解"],["code","伪代码"],["quiz","随堂小测"]].map(([img,title],i)=>'<button data-tab="'+i+'" aria-pressed="'+(i===0)+'">'+icon(img,18)+title+'</button>').join("")+
     '<a href="#notes/'+s.chapter+'">'+icon("notebook",17)+'本章图解</a></div><div id="detail"></div></section>';
   const next=experiments[experiments.indexOf(s)+1];
-  if(s.id==="turn")main.insertAdjacentHTML("beforeend",'<div class="continue"><a href="#report/home">'+icon("book",17)+'《无址》实验报告</a><span>切到自由视角，看隔墙后的客厅怎样变成厨房。</span></div>');
+  if(s.id==="turn")main.insertAdjacentHTML("beforeend",'<div class="continue"><a href="#report/wing">'+icon("book",17)+'《归燕》实验报告</a><span>盯住半排书，看同一层的另一格怎样变化。</span></div>');
   if(next)main.insertAdjacentHTML("beforeend",'<div class="continue"><a href="#lab/'+next.id+'">'+icon("flask",17)+'下一个实验　'+next.name+'</a><span>'+next.question+'</span></div>');
   const canvas=$("display"), c=canvas.getContext("2d"),stage=$("stage"),timeline=$("timeline"),viewer=$("viewer");
   const $action=a=>viewer.querySelector('[data-action="'+a+'"]');

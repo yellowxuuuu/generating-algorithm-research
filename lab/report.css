@@ -1,7 +1,8 @@
 /* The report and essay share the reading column and directory. */
-.report-series{max-width:46em;margin:-12px auto 1.1em;display:flex;gap:26px;border-bottom:1px solid var(--line);font-size:clamp(1.04rem,1.23vw,1.13rem)}
+.report-series{max-width:46em;margin:-12px auto 1.1em;display:flex;gap:0;justify-content:space-between;border-bottom:1px solid var(--line);font-size:clamp(1.04rem,1.23vw,1.13rem)}
 .report-series a{display:block;color:#556a80;padding:.38em 0 .78em;font-size:.86em;letter-spacing:.015em}
 .report-series a[aria-current]{color:#204ebc;border-bottom:2px solid #2e5de2;font-weight:650}
+.report-series a b{font-weight:inherit;margin-right:.18em}
 .report-series a:hover{text-decoration:none;color:var(--blue)}
 .room-replay .fold-toolbar,.room-heat .fold-toolbar{justify-content:center}
 .room-replay canvas{position:static;display:block;width:min(100%,490px);height:auto;margin:auto;border-radius:6px}
@@ -15,7 +16,7 @@
 .home-costs b{color:#174ba8}
 .home-report .fold-kicker span{margin-right:auto}
 .home-report .fold-kicker a:first-of-type{background:#e4effd;color:#194aa8}
-@media(max-width:720px),(min-width:941px) and (max-width:1050px){
+@media(max-width:790px),(min-width:941px) and (max-width:1190px){
   .report-series{gap:clamp(8px,3vw,22px)}
   .report-series a span{display:none}
 }
@@ -30,7 +31,7 @@
 #fold-join .fold-toolbar button,#fold-stair .fold-toolbar button{padding-inline:clamp(8px,2vw,23px)}
 @media(max-width:520px){
   .report-series{gap:0;justify-content:space-between;margin-top:0;font-size:.96rem}
-  .report-series a span{display:none}
+  .report-series a span,.report-series a b{display:none}
   .home-demo .home-costs{font-size:.86em;gap:4px}
   .home-costs span{padding-inline:6px}
   .home-report .fold-kicker{margin-left:0;gap:6px}

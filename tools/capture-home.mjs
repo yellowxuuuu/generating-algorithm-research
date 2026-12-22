@@ -4,9 +4,11 @@ import { createServer } from "node:http";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 
-const assets = new URL("../lab/home/",import.meta.url);
+const wing=process.argv[2]==="wing";
+const assets = new URL(wing?"../lab/wing/":"../lab/home/",import.meta.url);
 const sources=["vendor/three.r170.min.js","stone.js","rooms/plan.js","rooms/build.js",
   ...["life","space","veil","run","light","build","view","game"].map(s=>"home/"+s+".js")];
+if(wing)sources.push(...["craft","glaze","sight","route","flight","play"].map(s=>"wing/"+s+".js"));
 const token=randomUUID();
 const frames=new Set(["front","back"].flatMap(name=>[0,44].flatMap(i=>
   ["","-wire"].map(style=>name+"-"+i+style+".webp"))));
@@ -22,13 +24,24 @@ async function capture() {
   const camera=new THREE.PerspectiveCamera(66,16/9,.04,Home.FAR);
   camera.rotation.order="YXZ";
   const world=new Manifold(scene,12),{x,z}=world.start;
+  const story=world.extension?.story,shelf=story?.sites[1];
+  let closeUp=!!story;
   const player=()=>{
-    camera.position.set(x,1.62,z);camera.rotation.set(world.pitch,0,0);
+    camera.position.set(x,1.62,z);camera.rotation.set(world.pitch,world.yaw||0,0);
+    if(closeUp)world.extension.frameShelf(camera,false);
     camera.far=Home.FAR;camera.updateProjectionMatrix();camera.updateMatrixWorld();
     camera.userData.clipRadius=Home.FAR;camera.userData.cut=0;
     world.mat.uniforms.cut.value=0;world.mat.uniforms.radius.value=Home.FAR;
   };
   player();
+  if(story){
+    // Hold animated guidance constant. Both cameras sample the exact
+    // same scene. Only the player's view is given to the generator.
+    world.update(camera,0);story.update=()=>{};
+    Object.assign(world.run.settings,{tries:0,details:6});
+  }
+  const revision=()=>world.run.edits+(world.extension?.tallies.edits||0);
+  let shelfEdits=0;
   const show=Stone.display(renderer,scene,camera),gl=renderer.getContext();
   const pixel=()=>{
     const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,out=new Uint8Array(4*w*h);
@@ -59,9 +72,10 @@ async function capture() {
   function check(wire){
     camera.updateMatrixWorld();
     show(wire);
-    const old=pixel(),n=world.run.edits;
+    const old=pixel(),n=revision();
     world.update(camera,.43001);
-    if(world.run.edits===n)return;
+    if(revision()===n)return;
+    if(closeUp)shelfEdits+=world.history.filter(e=>e.alpha===1&&e.change.gone[0].owner===shelf).length;
     show(wire);
     const fresh=pixel();
     if(!old.some((v,i)=>i%4===0&&v!==old[0]))throw Error("Empty framebuffer");
@@ -73,10 +87,12 @@ async function capture() {
   }
   for (const step of [0,44]) {
     player();
-    if(step)for(let i=0;i<4;i++)check(false);
+    if(step)for(let i=0;i<(story?8:4);i++)check(false);
     for(const view of ["back","front"]){
       player();
-      if(view==="back"){
+      if(view==="back"&&story){
+        world.extension.frameShelf(camera,true);
+      }else if(view==="back"){
         camera.position.set(x-8.04,5.24,z-7.13);camera.rotation.set(-1.15,-Math.PI/2,0);
         camera.far=33;camera.updateProjectionMatrix();camera.updateMatrixWorld();
         camera.userData.clipRadius=34;camera.userData.cut=3.015;
@@ -94,6 +110,8 @@ async function capture() {
       }
     }
   }
+  closeUp=false;
+  if(story)Object.assign(world.run.settings,{tries:13,details:3});
   player();
   // Render before and after each accepted edit from precisely the same
   // pose. Include narrow fields, wireframes and small offsets at jambs.
@@ -123,6 +141,7 @@ async function capture() {
   world.sync(x,z);
   walk();
   const data={edits,hidden,edge,comparisons,diffs,reloads,cacheDiffs};
+  if(story)Object.assign(data,{shelfEdits,parts:world.extension.tallies});
   document.querySelector("p").textContent=JSON.stringify(data);
   await fetch("/${token}/result",{method:"POST",body:JSON.stringify(data)});
   renderer.dispose();
@@ -146,7 +165,8 @@ const server=createServer(async (req,res)=>{
   if(req.method==="POST"&&key===token&&name==="result"&&!frames.size){
     let data="";for await(const part of req)data+=part;
     const stats=JSON.parse(data);console.log(stats);
-    if(stats.diffs!==0||!stats.hidden||!stats.edge||!stats.reloads||stats.cacheDiffs!==0)process.exitCode=1;
+    if(stats.diffs!==0||!(stats.parts?.covered||stats.hidden)||!stats.edge||!stats.reloads||stats.cacheDiffs!==0||
+       wing&&!stats.shelfEdits)process.exitCode=1;
     res.end("ok");server.close();return;
   }
   if(req.method!=="POST" || key!==token || !frames.has(name) || req.headers["content-type"]!=="image/webp")return fail();

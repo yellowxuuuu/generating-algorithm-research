@@ -1,11 +1,14 @@
 # 游戏程序化生成研究笔记
 
-**[在线打开生成算法实验室](https://yellowxuuuu.github.io/generating-algorithm-research/)** · [试玩《无址》](https://yellowxuuuu.github.io/generating-algorithm-research/afterglance/home/index.html) · [自由视角](https://yellowxuuuu.github.io/generating-algorithm-research/afterglance/home/index.html?seed=12&fly&pause) · [第四次实验报告](https://yellowxuuuu.github.io/generating-algorithm-research/#report/home) · [《移间》](https://yellowxuuuu.github.io/generating-algorithm-research/#report/rooms) · [《错页馆》](https://yellowxuuuu.github.io/generating-algorithm-research/#report/library) · [《折界》](https://yellowxuuuu.github.io/generating-algorithm-research/#report)
+**[在线打开生成算法实验室](https://yellowxuuuu.github.io/generating-algorithm-research/)** · [试玩《归燕》](https://yellowxuuuu.github.io/generating-algorithm-research/afterglance/wing/index.html?seed=12) · [书架观察台](https://yellowxuuuu.github.io/generating-algorithm-research/afterglance/wing/index.html?seed=12&split&fly&pause&tries=0&details=6) · [第五次实验报告](https://yellowxuuuu.github.io/generating-algorithm-research/#report/wing)
+
+[试玩《无址》](https://yellowxuuuu.github.io/generating-algorithm-research/afterglance/home/index.html) · [自由视角](https://yellowxuuuu.github.io/generating-algorithm-research/afterglance/home/index.html?seed=12&fly&pause) · [第四次实验报告](https://yellowxuuuu.github.io/generating-algorithm-research/#report/home) · [《移间》](https://yellowxuuuu.github.io/generating-algorithm-research/#report/rooms) · [《错页馆》](https://yellowxuuuu.github.io/generating-algorithm-research/#report/library) · [《折界》](https://yellowxuuuu.github.io/generating-algorithm-research/#report)
 
 公开网页无需登录。双击项目根目录的 `index.html`，可离线通读研究综述，查看 9 章专题笔记、19 个互动实验和 28 张术语图卡。图形由浏览器实时计算，论文、视频和源代码的外部链接需要联网。学习进度保存在当前浏览器中，按网址分别记录。
 
 顶部的「实验报告」收录 Three.js 实验。报告可以离线阅读。原型需要 WebGL 2，单击画面控制视角，WASD 移动，V 切换线框，Esc 释放鼠标。
 
+- [《归燕》家具的局部变化](index.html#report/wing)把视锥判定放到书格、枝叶和被面的绗缝上。注视封蜡，再跟着亮点转头。按 H 调参，G 返回书桌，完成后按 G 重玩。[单独观察书架](afterglance/wing/index.html?seed=12&split&fly&pause&tries=0&details=6)时按 N 单步，C 切回玩家，P 连续生成。另有[纯探索](afterglance/wing/index.html?free)与[完整路线](index.html#report/letters)。
 - [《无址》无限室内](index.html#report/home)让房间跟随玩家向外生成，随时改写背后或被墙和家具遮住的地方。按 C 切换自由视角，按 E 与家具互动。可以[移动一盏灯](index.html#report/cover)测试遮挡，再对照[六套客厅布置](index.html#report/living)。
 - [《移间》约束生成](index.html#report/rooms)让视野外的隔墙、门和房间逐步变化。用 [M 键平面图](afterglance/rooms/index.html?seed=389&map)观察改建，按 P 暂停或恢复，N 单步尝试。也可以[转动视锥](index.html#report/moves)，给一次真实的开门提案[调节温度](index.html#report/heat)。
 - [《错页馆》室内实验](index.html#report/library)沿视锥外的平面切开双层图书馆。切换[通路平面图](index.html#report/join)，再看[楼梯碰头的剖面](index.html#report/stair)。[进入报告中的图书馆](afterglance/bindery/index.html?seed=57024)或[随机生成另一座](afterglance/bindery/index.html)。
@@ -18,6 +21,12 @@
 互动实验建议从[噪声地形生成](index.html#lab/noise)开始。点击播放，看一张网格长成岛屿。点选海滩上的一格，升高海平面，比较地面高度和水位。下方的剖面图会跟着选中的行变化。接着试[回头时的房间](index.html#lab/turn)和[钥匙、门与捷径](index.html#lab/lock)，看看“东西还在”和“玩家能拿到”分别怎样验证。
 
 实验采用自编的小规模教学模型。世界模型一课用水量推演演示回访检验，声音一课用合成波形演示衰减。具体论文的实验条件和证据范围见各章笔记。
+
+## 归燕 · 复现实验
+
+在根目录运行 `node afterglance/wing/check.cjs --sample`，检查部件范围、独立生成、任务可达性和四次完整归巢流程。种子 0 到 9 各站定 80 轮，关闭任务，统计大件和部件各自在当前房间、两米内的替换次数。
+
+用 `node tools/capture-home.mjs wing` 启动一次性本机服务，打开打印的网址，浏览器将重绘书架图版并比较固定机位的像素。拍摄时固定任务动画，前八轮只更新小部件，接着检查门框、窄画幅、俯仰和线框。使用 `node tools/test-lab.mjs` 校验离线报告、图版和互动示意图。
 
 ## 无址 · 试玩记录
 

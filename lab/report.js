@@ -17,7 +17,7 @@ const foldReport=(()=>{
           <input type="range" min="0" max="100" value="49" id="fold-split" aria-label="左右拖动，调整更新前的画面占比">
         </div>
         <div class="fold-toolbar">
-          <div role="group" aria-label="观察方向"><button type="button" data-plate="back" aria-pressed="true">${folder==="home"?"自由视角":"身后"}</button><button type="button" data-plate="front" aria-pressed="false">${folder==="home"?"玩家视角":"正前方"}</button></div>
+          <div role="group" aria-label="观察方向"><button type="button" data-plate="back" aria-pressed="true">${folder==="wing"?"整座书架":folder==="home"?"自由视角":"身后"}</button><button type="button" data-plate="front" aria-pressed="false">${folder==="home"||folder==="wing"?"玩家视角":"正前方"}</button></div>
           <label><input id="fold-wire" type="checkbox">显示线框</label>
         </div>
         <figcaption><b>图 1</b>　拖动白线对齐同一处轮廓。<span id="fold-note" aria-live="polite"></span></figcaption>
@@ -175,7 +175,8 @@ matter[p] += w × (paint[p] − matter[p])</code></pre>
     {folder:"fold",name:"折界",topic:"曲面",items:foldItems,markup,draw:figures},
     {folder:"bindery",name:"错页馆",topic:"室内",...binderyReport},
     {folder:"rooms",name:"移间",topic:"约束",...roomsReport},
-    {folder:"home",name:"无址",topic:"遮挡",...homeReport}
+    {folder:"home",name:"无址",topic:"遮挡",...homeReport},
+    {folder:"wing",name:"归燕",topic:"部件",...wingReport}
   ];
   let active=0,current=series[0],items=foldItems;
   const find=id=>series.find(s=>s.items.some(([key])=>key===id))||series[0];
@@ -217,6 +218,12 @@ matter[p] += w × (paint[p] − matter[p])</code></pre>
       before.src=folder+view+"-0"+suffix;
       after.src=folder+view+"-44"+suffix;
       const type=wire.checked?"线框":"实景",back=view==="back";
+      if(current.folder==="wing"){
+        before.alt=type+"，更新前，"+(back?"信封两边是几排书，底层放着小钟。":"右边靠近画面边缘的书脊，左边的灯和书桌。");
+        after.alt=type+"，更新后，"+(back?"书架里重新排了书、钟和花瓶。":"右边的书脊、左边的灯和书桌保持原样。");
+        $("fold-note").textContent=back?"先看信封两侧，再看下方两层。切回玩家视角，看看哪些书还在眼前。":"两张"+type+"图逐字节相同。右侧那排书挡在画面边缘，旁边的格子已经换过了。";
+        return;
+      }
       if(current.folder==="home"){
         before.alt=type+"，更新前，"+(back?"沙发、茶几和单人椅围成客厅。":"木门左侧的抽屉柜和右侧的书架。");
         after.alt=type+"，更新后，"+(back?"水槽、炉灶和小推车出现在同一间房。":"抽屉柜、书架、门外的餐桌都留在原位。");
@@ -275,7 +282,7 @@ matter[p] += w × (paint[p] − matter[p])</code></pre>
     current=find(id);
     items=current.items;
     main.innerHTML=`<nav class="report-series" aria-label="切换实验报告">
-      ${series.map((s,i)=>`<a href="#report${i?"/"+s.items[0][0]:""}" ${current===s?'aria-current="page"':""}>0${i+1}　${s.name}<span> · ${s.topic}</span></a>`).join("")}</nav>`+
+      ${series.map((s,i)=>`<a href="#report${i?"/"+s.items[0][0]:""}" ${current===s?'aria-current="page"':""}><b>0${i+1} </b>${s.name}<span> · ${s.topic}</span></a>`).join("")}</nav>`+
       current.markup(comparison(current.folder));
     plate();
     current.draw();

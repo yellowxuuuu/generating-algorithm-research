@@ -1,7 +1,8 @@
 "use strict";
 // Local mesh coordinates keep texture scales and room lighting stable on long walks.
-function homeFinish(){
+function homeFinish(wing=false){
   return new THREE.ShaderMaterial({
+    defines:wing?{WING:1}:{},
     uniforms:{cut:{value:0},flash:{value:0},radius:{value:Home.FAR}},
     vertexShader:`
       attribute vec4 finish;
@@ -78,6 +79,38 @@ function homeFinish(){
       int id=int(F.a+.5);
       float fleck=noise(u*128.);
       float shine=0.,ao=1.,glow=0.;
+#ifdef WING
+      // Use only fragment-local coordinates. A shadow from an invisible
+      // moved prop would otherwise betray an edit on a lit, visible wall.
+      float facing=sat(dot(view,n));
+      float rimLight=pow(1.-facing,3.);
+      vec3 reflected=reflect(-view,n);
+      float sheen=pow(sat(dot(reflected,normalize(vec3(.45,.64,.36)))),12.);
+      if(id==0&&abs(n.y)<.05&&P.y>.7&&P.y<3.06&&R.y>1.9){
+        vec2 t=u*vec2(2.67,2.26);
+        t.x+=floor(t.y)*.5;
+        vec2 q=abs(fract(t)-.5);
+        float pattern=1.-smoothstep(.007,.018,abs(q.x*.88+q.y-.423));
+        float petal=1.-smoothstep(.058,.073,length((q-.132)*vec2(1.25,.75)+vec2(0.,q.x*.29)));
+        col*=vec3(.78,.81,.73)*(.98-.13*pattern-.14*petal-.13*stripe(t.x,.008));
+        col*=.72+.28*smoothstep(0.,.29,min(P.y-.7,3.06-P.y));
+      }
+      if(id==9){
+        col+=vec3(.85,.48,.17)*(.19+rimLight+sheen*2.+.3*stripe(reflected.y*2.4,.09));
+      }
+      if(id==12){
+        shine=.21*rimLight+.75*sheen;
+        col*=.84+.21*fleck;
+      }
+      if(id==13){
+        vec2 pq=u*6.;
+        float r=abs(fract(pq.x)-.5)+abs(fract(pq.y)-.5);
+        float weave=stripe(r*1.95,.044)+.6*stripe((u.x+u.y)*61.,.097);
+        col=mix(col,vec3(.95,.63,.25),.29*weave+.44*(1.-smoothstep(.07,.1,r)));
+        col*=.78+.45*fleck;
+      }
+      if(id==15)col+=vec3(.055,.095,.021)*sat(n.y+.4);
+#endif
       if(id==6){
         col=outside(-view);
         if(R.y>0.)col=mix(col,vec3(.91,.6,.33),.76+.16*stripe(P.y*22.,.2));
@@ -159,9 +192,37 @@ function homeFinish(){
       if(id==11){
         glow+=1.75*exp(-2.3*length(P.xz-R.xy));
       }
+#ifdef WING
+      if(id==1||id==2){
+        float lines=noise(vec2(u.x*4.,u.y*7.));
+        col*=.79+.33*lines;
+        shine+=.09*sheen+.05*rimLight;
+      }
+      if(id==4){
+        vec2 p=(u-R.xy)/R.zw;
+        vec2 t=abs(p);
+        float d=length(t);
+        float a=atan(t.y,t.x);
+        float motif=d-.168-.024*cos(a*12.);
+        float embroidery=stripe(motif*10.,.053)*step(d,.29)+stripe((t.x+t.y)*11.,.07)*step(.34,max(t.x,t.y));
+        col=mix(col,vec3(.77,.48,.19),.6*sat(embroidery));
+      }
+      if(id==3||id==4){
+        vec2 q=P.xz+vec2(.32,1.42);
+        float light=exp(-.39*dot(q,q));
+        float bars=1.-smoothstep(.42,.49,abs(fract((q.x-q.y*.46)*1.36)-.5));
+        sun+=light*(.19+.76*bars);
+      }
+      if(id==8)glow*=.54;
+      if(id==10||id==13)shine+=rimLight*.094;
+      ambient*=vec3(.58,.72,.84)+vec3(.4,.29,.13)*sat(.21+n.y*.78);
+      ambient+=vec3(.34,.17,.056)*sat(dot(n,normalize(vec3(-.67,.54,.43))));
+      ao*=.65+.35*smoothstep(0.,.33,P.y+.022);
+      if(id==3||id==4)ao=1.;
+#endif
       vec3 lit=col*(ambient+vec3(1.24,.74,.356)*glow+sun*vec3(3.9,2.32,1.04))*ao;
       lit+=vec3(.63,.69,.76)*shine;
-      lit+=flash*vec3(.08,.73,.49);
+      lit+=(flash<0.?R.w*2.9:flash)*vec3(.08,.73,.49);
       gl_FragColor=vec4(lit,1.);
     }`
   });
